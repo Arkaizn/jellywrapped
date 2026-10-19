@@ -22,7 +22,8 @@ public static class IndexTransformation
             return contents;
         }
 
+        // Leave anything that isn't an HTML page untouched: appending a <script> tag to a JS file breaks it.
         var index = contents.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
-        return index < 0 ? contents + Script : contents.Insert(index, Script);
+        return index < 0 ? contents : contents.Insert(index, Script);
     }
 }

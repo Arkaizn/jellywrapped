@@ -83,7 +83,8 @@ public class WebInjectionTask : IScheduledTask, IConfigurableScheduledTask
             var json = JsonSerializer.Serialize(new Dictionary<string, string?>
             {
                 ["id"] = _transformationId.ToString(),
-                ["fileNamePattern"] = "index.html",
+                // The pattern is a regex: anchor it so it doesn't also match chunks such as itemDetails-index-html.*.js.
+                ["fileNamePattern"] = @"(^|/)index\.html$",
                 ["callbackAssembly"] = GetType().Assembly.FullName,
                 ["callbackClass"] = typeof(IndexTransformation).FullName,
                 ["callbackMethod"] = nameof(IndexTransformation.Transform)
