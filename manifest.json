@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Catsuri33/jellywrapped/main/Jellyfin.Plugin.JellyWrapped/jellywrapped.png",
     "versions": [
       {
+        "version": "1.1.1.0",
+        "changelog": "- fix(web): only inject the script into the real index.html\n- chore: publish 1.1.0.0 in the plugin manifest\n",
+        "targetAbi": "12.2.0.0",
+        "sourceUrl": "https://github.com/Catsuri33/jellywrapped/releases/download/v1.1.1/jellywrapped_1.1.1.0.zip",
+        "checksum": "6fa305d9e37fa9d6e7d4f6278d7c7d9a",
+        "timestamp": "2026-10-19T16:20:41Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "- ci: publish releases and a Jellyfin plugin repository\n- feat: save any slide as an image\n- feat: add English and French translations\n- ci: run the build on main\n- feat: initial version of the JellyWrapped plugin\n",
         "targetAbi": "12.2.0.0",
