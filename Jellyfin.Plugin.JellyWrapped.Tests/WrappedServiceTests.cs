@@ -27,6 +27,8 @@ public sealed class WrappedServiceTests : IDisposable
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "jw-tests-" + Guid.NewGuid().ToString("N"));
     private readonly Guid _track = Guid.NewGuid();
     private readonly Guid _movie = Guid.NewGuid();
+    private readonly Guid _copyA = Guid.NewGuid();
+    private readonly Guid _copyB = Guid.NewGuid();
     private readonly User _user = new("arkaizn", "auth", "reset") { Id = Guid.NewGuid() };
     private readonly Plugin _plugin;
     private readonly WrappedService _service;
@@ -43,6 +45,13 @@ public sealed class WrappedServiceTests : IDisposable
             Row(db, "2026-05-01 20:00:00.0000000", _movie, "Video", "Past Lives", 6000);
             Row(db, "2026-05-02 20:00:00.0000000", Guid.NewGuid(), "Video", "The Bear - s01e01 - System", 1800);
             Row(db, "2025-05-02 20:00:00.0000000", _track, "Audio", "x - y (z)", 240);
+
+            // One song present twice in the library (two files): its plays are split over two items.
+            Row(db, "2024-03-01 20:00:00.0000000", _track, "Audio", "x - y (z)", 240);
+            Row(db, "2024-03-02 20:00:00.0000000", _track, "Audio", "x - y (z)", 240);
+            Row(db, "2024-03-03 20:00:00.0000000", _copyA, "Audio", "x - y (z)", 120);
+            Row(db, "2024-03-04 20:00:00.0000000", _copyA, "Audio", "x - y (z)", 120);
+            Row(db, "2024-08-01 20:00:00.0000000", _copyB, "Audio", "x - y (z)", 120);
         }
 
         var paths = new Mock<IApplicationPaths>();
@@ -56,6 +65,7 @@ public sealed class WrappedServiceTests : IDisposable
         var library = new Mock<ILibraryManager>();
         library.Setup(l => l.GetItemById(It.IsAny<Guid>())).Returns((Guid id) =>
             id == _track ? new AudioItem { Id = _track, Name = "Around the World", Artists = ["Daft Punk"], Album = "Homework", Genres = ["House"] }
+            : id == _copyA || id == _copyB ? new AudioItem { Id = id, Name = "poster boy", Artists = ["2hollis"], AlbumArtists = ["2hollis"], Album = "2" }
             : id == _movie ? new Movie { Id = _movie, Name = "Past Lives", Studios = ["A24"], Genres = ["Drama"], ProductionYear = 2023 }
             : null);
         library.Setup(l => l.GetItemList(It.IsAny<InternalItemsQuery>())).Returns([]);
@@ -122,6 +132,16 @@ public sealed class WrappedServiceTests : IDisposable
         {
             _plugin.Configuration.LibraryIds = [];
         }
+    }
+
+    [Fact]
+    public void CopiesOfATrackCountAsOneTrack()
+    {
+        var music = _service.GetReport(_user.Id, 2024, TimeZoneInfo.Utc)!.Music!;
+        Assert.Equal(2, music.DistinctTracks);
+        Assert.Equal("poster boy", music.TopTracks[0].Name);
+        Assert.Equal(3, music.TopTracks[0].Plays);
+        Assert.Equal(3, Assert.Single(music.TopAlbums, a => a.Name == "2").Plays);
     }
 
     [Fact]

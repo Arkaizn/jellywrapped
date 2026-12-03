@@ -70,6 +70,7 @@ internal static class PlayRecordFactory
         {
             case AudioItem audio:
                 record.Artists = (audio.Artists.Count > 0 ? audio.Artists : audio.AlbumArtists).ToArray();
+                record.AlbumArtists = audio.AlbumArtists.ToArray();
                 record.ParentName = audio.Album;
                 record.ParentId = audio.AlbumEntity?.Id;
                 break;

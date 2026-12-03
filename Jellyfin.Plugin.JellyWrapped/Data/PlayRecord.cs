@@ -32,6 +32,9 @@ internal sealed class PlayRecord
 
     public string[] Artists { get; set; } = [];
 
+    /// <summary>Gets or sets the album artists (audio). Empty for plays recorded before this was kept.</summary>
+    public string[] AlbumArtists { get; set; } = [];
+
     public string[] Genres { get; set; } = [];
 
     /// <summary>Gets or sets the studios (movies) or networks (episodes, from the series).</summary>
