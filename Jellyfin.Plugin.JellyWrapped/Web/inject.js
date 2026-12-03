@@ -3,6 +3,13 @@
 (function () {
     'use strict';
 
+    // The script can be added by File Transformation and by JavaScript Injector: only run once.
+    if (window.__jellyWrappedInjected) {
+        return;
+    }
+
+    window.__jellyWrappedInjected = true;
+
     const script = document.currentScript;
     const appRoot = new URL('.', script ? script.src : location.href).href;
     const base = new URL(appRoot).pathname.replace(/\/JellyWrapped\/App\/$/i, '');

@@ -364,7 +364,12 @@ public partial class WrappedController : ControllerBase
             PlaysByYear = _history.CountByYear(),
             Source = PlayHistory.Source.ToString(),
             SourceError = _history.Error,
-            WebLinkInjected = WebInjectionTask.Injected
+            WebLinkInjected = WebInjectionTask.Injected,
+            InjectedBy = new[]
+            {
+                WebInjectionTask.InjectedByFileTransformation ? "File Transformation" : null,
+                WebInjectionTask.InjectedByJavaScriptInjector ? "JavaScript Injector" : null
+            }.Where(n => n is not null)
         });
 
     /// <summary>

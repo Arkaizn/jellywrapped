@@ -275,7 +275,7 @@
                             row.textContent = line;
                             box.appendChild(row);
                         });
-                        page.querySelector('#JellyWrappedInjection').textContent = t(status.WebLinkInjected ? 'settings.injected' : 'settings.notInjected');
+                        page.querySelector('#JellyWrappedInjection').textContent = status.WebLinkInjected ? t('settings.injected', { via: (status.InjectedBy || []).join(', ') }) : t('settings.notInjected');
                     });
                 }
 

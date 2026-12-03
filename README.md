@@ -36,7 +36,7 @@ Everything else comes from JellyWrapped: full-screen story slides (top tracks, a
    ```
 
 2. Install **Jellyfin Wrapped** from the catalog, plus **Playback Reporting** if it isn't installed yet.
-3. For the popup, the banner and the "My Wrapped" menu entry, also install [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation).
+3. For the popup, the banner and the "My Wrapped" menu entry, also install [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) or [JavaScript Injector](https://github.com/n00bcodr/Jellyfin-JavaScript-Injector). Jellyfin Wrapped registers with either one automatically.
 4. Restart the Jellyfin process or container. The dashboard's "Restart" button keeps the old version loaded.
 
 A release has to be published first (see [Releasing](#releasing)).
@@ -50,11 +50,16 @@ Build the plugin (see [Building](#building)), then copy `Jellyfin.Plugin.JellyWr
 
 ### If the popup, banner and menu entry don't show up
 
-They are added to the Jellyfin web interface through File Transformation. If nothing appears on the home page during the Wrapped season, check the line at the top of the plugin's settings page: it says whether File Transformation was detected.
+They are added to the Jellyfin web interface by another plugin. Jellyfin Wrapped registers itself automatically, at startup, with whichever of these is installed:
 
-If File Transformation is missing or doesn't work on your server, the [JavaScript Injector](https://github.com/n00bcodr/Jellyfin-JavaScript-Injector) plugin can load the same script instead:
+- [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation)
+- [JavaScript Injector](https://github.com/n00bcodr/Jellyfin-JavaScript-Injector)
 
-1. Install JavaScript Injector and open its settings (Dashboard → Plugins → JavaScript Injector).
+So normally there is nothing to configure: install one of them, restart the Jellyfin process or container, and reload the web interface with Ctrl+Shift+R. The line at the top of the Jellyfin Wrapped settings page says which plugin was used, or that none was detected.
+
+If nothing appears on the home page during the Wrapped season even though one of them is installed, add the script by hand in JavaScript Injector:
+
+1. Open Dashboard → Plugins → JavaScript Injector.
 2. Add a new script, name it for example "Jellyfin Wrapped", enable it and paste:
 
    ```js
@@ -68,7 +73,7 @@ If File Transformation is missing or doesn't work on your server, the [JavaScrip
    If Jellyfin runs under a base URL (for example `/jellyfin`), put it in front: `/jellyfin/JellyWrapped/App/inject.js`.
 3. Save and reload Jellyfin with Ctrl+Shift+R.
 
-Use only one of the two ways. If File Transformation works, remove the JavaScript Injector script so the banner script isn't loaded twice.
+The script only runs once per page, so it does no harm if it ends up being loaded both automatically and by hand.
 
 To check that the season is active, open `https://<your-server>/JellyWrapped/Banner`: it returns the year being announced, or `null` outside the season.
 
