@@ -6,7 +6,7 @@
     "overview": "A yearly Wrapped-style recap of your music, movies and series",
     "owner": "Arkaizn",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/Arkaizn/jellyfin-wrapped/main/Jellyfin.Plugin.JellyWrapped/jellywrapped.png",
+    "imageUrl": "https://raw.githubusercontent.com/Arkaizn/jellywrapped/main/Jellyfin.Plugin.JellyWrapped/jellywrapped.png",
     "versions": []
   }
 ]

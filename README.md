@@ -32,7 +32,7 @@ Everything else comes from JellyWrapped: full-screen story slides (top tracks, a
 1. In Jellyfin, go to Dashboard → Plugins → Repositories and add:
 
    ```
-   https://raw.githubusercontent.com/Arkaizn/jellyfin-wrapped/main/manifest.json
+   https://raw.githubusercontent.com/Arkaizn/jellywrapped/main/manifest.json
    ```
 
 2. Install **Jellyfin Wrapped** from the catalog, plus **Playback Reporting** if it isn't installed yet.
