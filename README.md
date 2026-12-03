@@ -48,6 +48,33 @@ Build the plugin (see [Building](#building)), then copy `Jellyfin.Plugin.JellyWr
 > [!NOTE]
 > Do not install the original JellyWrapped next to this plugin: both use the `/JellyWrapped/` address.
 
+### If the popup, banner and menu entry don't show up
+
+They are added to the Jellyfin web interface through File Transformation. If nothing appears on the home page during the Wrapped season, check the line at the top of the plugin's settings page: it says whether File Transformation was detected.
+
+If File Transformation is missing or doesn't work on your server, the [JavaScript Injector](https://github.com/n00bcodr/Jellyfin-JavaScript-Injector) plugin can load the same script instead:
+
+1. Install JavaScript Injector and open its settings (Dashboard → Plugins → JavaScript Injector).
+2. Add a new script, name it for example "Jellyfin Wrapped", enable it and paste:
+
+   ```js
+   (function () {
+       const s = document.createElement('script');
+       s.src = '/JellyWrapped/App/inject.js';
+       document.head.appendChild(s);
+   })();
+   ```
+
+   If Jellyfin runs under a base URL (for example `/jellyfin`), put it in front: `/jellyfin/JellyWrapped/App/inject.js`.
+3. Save and reload Jellyfin with Ctrl+Shift+R.
+
+Use only one of the two ways. If File Transformation works, remove the JavaScript Injector script so the banner script isn't loaded twice.
+
+To check that the season is active, open `https://<your-server>/JellyWrapped/Banner`: it returns the year being announced, or `null` outside the season.
+
+> [!NOTE]
+> Behind a caching proxy such as Cloudflare, the plugin's `.js` files can stay cached for a few hours after a plugin update. Purge the cache if the popup or banner still behaves like the old version.
+
 ## Usage
 
 | Who | Where |
