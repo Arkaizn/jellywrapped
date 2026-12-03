@@ -225,6 +225,8 @@ a { color: inherit; }
 
 .t-binge { background: linear-gradient(160deg, #3c096c, #ff006e); --b1: #ffbe0b; --b2: #3a86ff; }
 
+.t-studio { background: linear-gradient(160deg, #1b1b3a, #5c2a9d); --b1: #ff7ab6; --b2: #3ee6ff; }
+
 .t-habits { background: linear-gradient(160deg, #10002b, #240046); --b1: #7b2cbf; --b2: #ff9e00; }
 
 .t-server { background: linear-gradient(160deg, #003049, #d62828); --b1: #fcbf49; --b2: #003049; }
@@ -431,4 +433,121 @@ a { color: inherit; }
     .slide::before, .slide::after { animation: none; }
     .slide.active .in, .slide.active .pop { animation: none; }
     .split .fill, .chart .c i { transition: none; }
+}
+
+/* ---------- Jellyfin Wrapped additions ---------- */
+
+/* Each slide eases in instead of appearing at once. */
+.slide.active { animation: slide-in .55s cubic-bezier(.2, .8, .2, 1) both; }
+
+@keyframes slide-in {
+    from { opacity: 0; transform: scale(1.04); filter: saturate(.6) blur(4px); }
+    to { opacity: 1; transform: none; filter: none; }
+}
+
+/* A light sweep over big numbers. */
+.slide.active .huge {
+    background: linear-gradient(100deg, #fff 0%, #ffe9a8 35%, #fff 50%, #ffe9a8 65%, #fff 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: rise .7s cubic-bezier(.2, .8, .2, 1) both, shimmer 3.2s ease-in-out 1s infinite;
+    animation-delay: calc(var(--d, 0) * 120ms + 80ms), 1.2s;
+}
+
+@keyframes shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -150% 0; }
+}
+
+/* Studio logos are usually wide, on a transparent background. */
+.hero-img.logo { object-fit: contain; padding: 18px; background: rgba(255, 255, 255, .92); color: #111; display: grid; place-items: center; font-size: 4rem; font-weight: 900; }
+
+.badge {
+    align-self: flex-start;
+    margin: 0;
+    padding: .35em .9em;
+    border-radius: 999px;
+    background: rgba(255, 216, 77, .18);
+    border: 1px solid rgba(255, 216, 77, .6);
+    color: var(--accent);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.confetti-piece {
+    position: absolute;
+    z-index: 2;
+    top: -20px;
+    pointer-events: none;
+    animation: confetti-fall linear both;
+}
+
+@keyframes confetti-fall {
+    0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: 0; }
+}
+
+/* Hub: countdown to the next recap and past recaps. */
+.hub .screen-box { max-width: 460px; }
+
+.hub .in { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--d, 0) * 110ms + 80ms); }
+
+.hub .pop { animation: pop .8s cubic-bezier(.2, 1.4, .3, 1) both, wobble 3s ease-in-out 1.2s infinite; }
+
+.hub .kicker { margin-bottom: .6em; }
+
+.hub h3 { margin: 1.6em 0 .7em; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+.gift { font-size: 4.5rem; line-height: 1; margin-bottom: .2em; display: inline-block; }
+
+@keyframes wobble {
+    0%, 70%, 100% { transform: rotate(0); }
+    75% { transform: rotate(-10deg) scale(1.06); }
+    85% { transform: rotate(8deg) scale(1.06); }
+    92% { transform: rotate(-4deg); }
+}
+
+.countdown { display: inline-flex; flex-direction: column; align-items: center; margin: .6em 0 .2em; }
+
+.countdown b {
+    font-size: clamp(3.5rem, 18vw, 5.5rem);
+    font-weight: 900;
+    letter-spacing: -.06em;
+    line-height: .95;
+    background: linear-gradient(90deg, #ffd84d, #ff4d8d, #4dd2ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.countdown span { font-weight: 700; color: var(--muted); }
+
+.archive { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+
+.archive-card {
+    border: 0;
+    cursor: pointer;
+    padding: 18px 10px;
+    border-radius: 16px;
+    background: linear-gradient(150deg, rgba(170, 92, 195, .55), rgba(0, 164, 220, .45));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.archive-card span { font-size: 1.8rem; font-weight: 900; letter-spacing: -.04em; }
+
+.archive-card small { color: var(--muted); font-weight: 700; }
+
+.archive-card:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+
+@media (prefers-reduced-motion: reduce) {
+    .slide.active, .slide.active .huge, .hub .in, .hub .pop { animation: none !important; }
 }

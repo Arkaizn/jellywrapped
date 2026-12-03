@@ -6,6 +6,8 @@ using System.Linq;
 using System.Net.Mime;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Jellyfin.Data;
+using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.JellyWrapped.Data;
 using Jellyfin.Plugin.JellyWrapped.Sharing;
 using Jellyfin.Plugin.JellyWrapped.Stats;
@@ -39,6 +41,7 @@ public partial class WrappedController : ControllerBase
     private readonly WrappedService _wrappedService;
     private readonly ShareStore _shareStore;
     private readonly PlayHistoryStore _historyStore;
+    private readonly PlayHistory _history;
     private readonly IAuthorizationContext _authorizationContext;
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
@@ -55,6 +58,7 @@ public partial class WrappedController : ControllerBase
         _wrappedService = services.GetRequiredService<WrappedService>();
         _shareStore = services.GetRequiredService<ShareStore>();
         _historyStore = services.GetRequiredService<PlayHistoryStore>();
+        _history = services.GetRequiredService<PlayHistory>();
         _authorizationContext = authorizationContext;
         _libraryManager = libraryManager;
         _userManager = userManager;
@@ -120,13 +124,66 @@ public partial class WrappedController : ControllerBase
             return Unauthorized();
         }
 
-        var years = _wrappedService.GetYears(userId, ResolveTimeZone(tz));
-        var now = DateTime.UtcNow;
+        var config = Config();
+        var today = DateTime.Now;
+        var latest = WrappedSeason.LatestReleasedYear(config, today);
+        var years = _wrappedService.GetYears(userId, ResolveTimeZone(tz))
+            .Append(latest)
+            .Distinct()
+            .Where(y => CanOpen(userId, y))
+            .OrderDescending()
+            .ToList();
 
-        // In January, last year's recap is the interesting one.
-        var defaultYear = now.Month == 1 && years.Contains(now.Year - 1) ? now.Year - 1 : years.FirstOrDefault(now.Year);
-        return Ok(new { Years = years, Default = defaultYear, SharingEnabled });
+        // The recap being announced right now, else the latest one released.
+        var defaultYear = WrappedSeason.GetYear(config, today) ?? latest;
+        if (!years.Contains(defaultYear))
+        {
+            defaultYear = years.FirstOrDefault(latest);
+        }
+
+        var nextYear = latest + 1;
+        var upcoming = new
+        {
+            Year = nextYear,
+            ReleaseDate = WrappedSeason.ReleaseDate(config, nextYear).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        };
+        return Ok(new
+        {
+            Years = years,
+            Default = defaultYear,
+            Season = WrappedSeason.GetYear(config, today),
+            Released = years.Where(y => WrappedSeason.IsReleased(config, y, today)).ToList(),
+            Upcoming = upcoming,
+            SharingEnabled
+        });
     }
+
+    private static Configuration.PluginConfiguration Config() => Plugin.Instance?.Configuration ?? new Configuration.PluginConfiguration();
+
+    /// <summary>
+    /// Whether a user can open the recap of a year: released recaps only (past years if the admin allows them),
+    /// plus a preview of unreleased ones for administrators.
+    /// </summary>
+    private bool CanOpen(Guid userId, int year)
+    {
+        var config = Config();
+        var today = DateTime.Now;
+        var isAdmin = _userManager.GetUserById(userId) is { } user && user.HasPermission(PermissionKind.IsAdministrator);
+        if (!WrappedSeason.IsReleased(config, year, today))
+        {
+            return isAdmin && config.AdminsCanPreview;
+        }
+
+        return year >= WrappedSeason.LatestReleasedYear(config, today) || config.ShowPastYears || isAdmin;
+    }
+
+    private ObjectResult Locked(int year)
+        => StatusCode(StatusCodes.Status403Forbidden, new
+        {
+            Locked = true,
+            Year = year,
+            ReleaseDate = WrappedSeason.ReleaseDate(Config(), year).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        });
 
     /// <summary>
     /// Gets the current user's recap.
@@ -143,6 +200,11 @@ public partial class WrappedController : ControllerBase
             return Unauthorized();
         }
 
+        if (!CanOpen(userId, year))
+        {
+            return Locked(year);
+        }
+
         var report = _wrappedService.GetReport(userId, year, ResolveTimeZone(tz));
         if (report is null)
         {
@@ -150,7 +212,8 @@ public partial class WrappedController : ControllerBase
         }
 
         var share = _shareStore.ForUser(userId).FirstOrDefault(s => s.Year == year);
-        return Ok(new { Report = report, ShareToken = SharingEnabled ? share?.Token : null, SharingEnabled });
+        var preview = !WrappedSeason.IsReleased(Config(), year, DateTime.Now);
+        return Ok(new { Report = report, ShareToken = SharingEnabled ? share?.Token : null, SharingEnabled = SharingEnabled && !preview, Preview = preview });
     }
 
     /// <summary>
@@ -171,6 +234,11 @@ public partial class WrappedController : ControllerBase
         if (await GetUserId().ConfigureAwait(false) is not { } userId)
         {
             return Unauthorized();
+        }
+
+        if (!WrappedSeason.IsReleased(Config(), year, DateTime.Now) || !CanOpen(userId, year))
+        {
+            return Locked(year);
         }
 
         if (_wrappedService.GetReport(userId, year, ResolveTimeZone(tz)) is not { HasData: true } report)
@@ -224,7 +292,15 @@ public partial class WrappedController : ControllerBase
     [HttpGet("Banner")]
     [AllowAnonymous]
     public ActionResult GetBanner()
-        => Ok(new { Year = Plugin.Instance is { } plugin ? BannerSchedule.GetYear(plugin.Configuration, DateTime.Now) : null });
+    {
+        var config = Config();
+        var year = WrappedSeason.GetYear(config, DateTime.Now);
+        return Ok(new
+        {
+            Year = config.ShowHomeBanner ? year : null,
+            Popup = config.ShowHomePopup ? year : null
+        });
+    }
 
     /// <summary>
     /// Lists every user with a summary of their recap for a year (admin dashboard).
@@ -238,7 +314,7 @@ public partial class WrappedController : ControllerBase
     {
         var timeZone = ResolveTimeZone(tz);
         var selectedYear = year ?? DateTime.Now.Year;
-        var years = _historyStore.CountByYear().Keys.Append(DateTime.Now.Year).Distinct().OrderDescending().ToList();
+        var years = _history.CountByYear().Keys.Append(DateTime.Now.Year).Distinct().OrderDescending().ToList();
         var users = _userManager.GetUsers()
             .OrderBy(u => u.Username, StringComparer.OrdinalIgnoreCase)
             .Select(u => (User: u, Report: _wrappedService.GetReport(u.Id, selectedYear, timeZone)))
@@ -284,8 +360,10 @@ public partial class WrappedController : ControllerBase
     public ActionResult GetStatus()
         => Ok(new
         {
-            _historyStore.TrackingSinceUtc,
-            PlaysByYear = _historyStore.CountByYear(),
+            _history.TrackingSinceUtc,
+            PlaysByYear = _history.CountByYear(),
+            Source = PlayHistory.Source.ToString(),
+            SourceError = _history.Error,
             WebLinkInjected = WebInjectionTask.Injected
         });
 

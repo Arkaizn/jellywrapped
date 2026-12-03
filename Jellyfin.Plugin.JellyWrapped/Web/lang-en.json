@@ -30,7 +30,7 @@
     },
     "empty": {
       "title": "Nothing to unwrap… yet",
-      "text": "No plays found for {year}. JellyWrapped has been recording what you listen to and watch since {since}: play a movie, a series or an album, and come back later!",
+      "text": "No plays found for {year} (history available since {since}). Play an album or two and come back later!",
       "adminTitle": "Nothing to show",
       "adminText": "{name} has no plays in {year}."
     },
@@ -47,7 +47,7 @@
       "unit": "minutes on Jellyfin",
       "days": "That's <b>{days} days</b> non-stop, spread over <b>{activeDays}</b> of activity and <b>{items}</b>.",
       "noDays": "Spread over <b>{activeDays}</b> of activity and <b>{items}</b>.",
-      "estimates": "Some movies and episodes, watched before JellyWrapped was installed, are estimated."
+      "estimates": "Some movies and episodes, watched before Jellyfin Wrapped was installed, are estimated."
     },
     "split": {
       "kicker": "Your mix",
@@ -144,7 +144,20 @@
       "imageSaved": "Image saved",
       "imageError": "Could not generate the image",
       "downloadSlide": "Save this slide as an image",
-      "title": "My JellyWrapped {year}"
+      "title": "My Jellyfin Wrapped {year}"
+    },
+    "preview": "Admin preview · not released yet",
+    "studio": {
+      "kicker": "Your studio of the year",
+      "text": "{titles} and {hours} together."
+    },
+    "hub": {
+      "title": "Your {year} Wrapped is on its way",
+      "days": { "one": "day to go", "other": "days to go" },
+      "text": "Keep listening: your recap unlocks on {date}.",
+      "preview": "Preview {year} (admin)",
+      "past": "Past Wrapped",
+      "open": "Open"
     }
   },
   "personas": {
@@ -160,10 +173,14 @@
   },
   "inject": {
     "menu": "My Wrapped",
-    "bannerTitle": "Your JellyWrapped {year} is ready!",
+    "bannerTitle": "Your Jellyfin Wrapped {year} is ready!",
     "bannerText": "Your artists, movies and series of the year at a glance.",
     "bannerButton": "Open",
-    "bannerHide": "Hide"
+    "bannerHide": "Hide",
+    "popupTitle": "Your {year} Wrapped is here!",
+    "popupText": "Your top songs, artists and favourite moments of the year, wrapped up just for you.",
+    "popupButton": "Open my Wrapped",
+    "popupLater": "Maybe later"
   },
   "settings": {
     "intro": "Each user's yearly recap is available at",
@@ -184,29 +201,51 @@
     "webLink": "Add \"My Wrapped\" to the Jellyfin menu",
     "webLinkHelp": "Requires the File Transformation plugin. Applied at the next restart.",
     "banner": "Home banner",
-    "showBanner": "Announce the recap on the home page",
-    "showBannerHelp": "A \"Your JellyWrapped is ready\" banner is shown during the period below; each user can hide it. Requires the File Transformation plugin.",
+    "showBanner": "Show a banner on the home page during the season",
+    "showBannerHelp": "Each user can hide it. Requires the File Transformation plugin.",
     "fromDay": "From (day)",
     "toDay": "To (day)",
     "month": "Month",
-    "bannerWraps": "The period spans New Year: after 1 January, the banner announces the recap of the year that just ended.",
-    "bannerSameYear": "The banner announces the recap of the current year.",
+    "bannerWraps": "The season spans New Year: in January, the recap of the year that just ended is announced.",
+    "bannerSameYear": "The recap of the current year is released on the first day.",
     "save": "Save",
     "history": "History",
     "loading": "Loading…",
     "trackingSince": "Recording since {date}.",
     "playsInYear": "{year}: {plays} plays",
     "noPlays": "No plays recorded yet.",
-    "importHelp": "If the <b>Playback Reporting</b> plugin is installed, its history from before JellyWrapped can be imported (duplicates are skipped).",
+    "importHelp": "If the <b>Playback Reporting</b> plugin is installed, its history from before Jellyfin Wrapped can be imported (duplicates are skipped).",
     "importButton": "Import from Playback Reporting",
     "importReading": "Reading the Playback Reporting history…",
     "importProgress": "Importing… {n}%",
     "importDone": "{imported} plays imported out of {total} (plays already known, recorded after the installation, or of deleted items are skipped).",
-    "importFailed": "Failed: is the Playback Reporting plugin installed?"
+    "importFailed": "Failed: is the Playback Reporting plugin installed?",
+    "source": "Play history",
+    "sourceLabel": "Read plays from",
+    "sourcePlaybackReporting": "Playback Reporting plugin (recommended)",
+    "sourceBuiltIn": "Built-in tracker",
+    "sourceHelp": "Playback Reporting: its database is read directly, so the whole history it already holds is used and nothing is recorded twice. Built-in tracker: Jellyfin Wrapped records plays itself, starting today.",
+    "sourceError": "Playback Reporting could not be read: {error}",
+    "content": "What is in the recap",
+    "includeMusic": "Music",
+    "includeMovies": "Movies",
+    "includeSeries": "Series",
+    "includeHelp": "Movies and series also add slides for genres, actors, binge-watching and the most watched studio.",
+    "libraries": "Libraries",
+    "librariesHelp": "Only plays from the ticked libraries count. Tick none to use every library.",
+    "season": "Wrapped season",
+    "seasonHelp": "The recap of a year is released on the first day of the season and announced until its last day. Before that, users see a countdown. Nothing has to be changed from one year to the next.",
+    "showPopup": "Show a popup on the home page when the season starts",
+    "showPopupHelp": "Shown once per user and per year. Requires the File Transformation plugin.",
+    "pastYears": "Let users open past years' recaps",
+    "pastYearsHelp": "Older recaps are listed under \"Past Wrapped\".",
+    "preview": "Administrators can preview the recap before the season",
+    "previewHelp": "Previews cannot be shared publicly.",
+    "historySince": "Playback Reporting history since {date}."
   },
   "users": {
     "title": "Users' Wrapped",
-    "settingsLink": "JellyWrapped settings",
+    "settingsLink": "Jellyfin Wrapped settings",
     "year": "Year",
     "serverMinutes": "minutes on the server",
     "activeUsers": "active users",

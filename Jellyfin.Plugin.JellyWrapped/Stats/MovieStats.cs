@@ -15,6 +15,8 @@ internal sealed class MovieStats
 
     public List<RankedEntry> TopGenres { get; set; } = [];
 
+    public List<RankedEntry> TopStudios { get; set; } = [];
+
     public List<RankedEntry> TopActors { get; set; } = [];
 
     /// <summary>Gets or sets the decade the user watched the most, e.g. 1990.</summary>

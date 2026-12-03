@@ -1,12 +1,10 @@
 <div align="center">
 
-<img src="Jellyfin.Plugin.JellyWrapped/jellywrapped.png" alt="JellyWrapped" width="720">
+<img src="Jellyfin.Plugin.JellyWrapped/jellywrapped.png" alt="Jellyfin Wrapped" width="720">
 
-# JellyWrapped
+# Jellyfin Wrapped
 
-**Your year on Jellyfin, Wrapped-style.**
-
-A Jellyfin plugin that turns each user's listening and watching history into a yearly recap of their music, movies and series, played as full-screen stories and easy to share.
+**Your year on Jellyfin, Spotify Wrapped-style, as a Jellyfin plugin.**
 
 ![Jellyfin 12.2+](https://img.shields.io/badge/Jellyfin-12.2%2B-AA5CC3?logo=jellyfin&logoColor=white)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
@@ -14,85 +12,78 @@ A Jellyfin plugin that turns each user's listening and watching history into a y
 
 </div>
 
-## Features
+Jellyfin Wrapped is a fork of [JellyWrapped](https://github.com/Catsuri33/jellywrapped) by Louis Michault. It adds:
 
-- 🎧 **Accurate tracking.** Records the time actually played, without pauses or skips. Very short plays are ignored (30 s for a track, 2 min for a video by default).
-- 📊 **Yearly recap.** Total time, music / movies / series split, top artists, tracks, albums and genres, top movies, actors and favourite decade, top series and binge record, listening habits, server ranking and a persona ("Night owl", "Binge-watcher"…).
-- 📤 **Sharing.** Every slide can be saved as a 1080×1920 image, plus a summary card and an optional public link to a frozen snapshot of the recap.
-- 🛠️ **Admin view.** A dashboard page showing every user's recap.
-- 🕰️ **Past history.**
-  - Import from the [Playback Reporting](https://github.com/jellyfin/jellyfin-plugin-playbackreporting) plugin.
-  - Estimates based on movies and episodes marked as played.
-- ✨ **Built into Jellyfin.** A "My Wrapped" menu entry and a seasonal home-page banner, when [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) is installed.
-- 🌍 **English and French.** JellyWrapped follows each user's Jellyfin display language, then the browser's, and falls back to English.
+- **Playback Reporting as the data source.** The [Playback Reporting](https://github.com/jellyfin/jellyfin-plugin-playbackreporting) plugin's database is read directly (read-only), so the full history it already holds is used. No separate container, nothing recorded twice. The built-in tracker is still available as an option.
+- **Music first, the rest opt-in.** By default the recap only covers music. Admins can switch on movies and series, and limit it to some libraries.
+- **Most watched studio.** A "studio of the year" slide when movies or series are on, plus top studios for movies and top networks for series.
+- **A Wrapped season.** The recap of a year is released on a configurable date (1 December by default) and announced until the end of the season (31 December by default). Before that, users see a countdown. It works every year with no change.
+- **A popup on the home page** the first time each user opens Jellyfin during the season, in addition to the banner.
+- **Past Wrapped.** Older recaps stay available from the year picker and the countdown screen (can be turned off).
+- **Admin preview** of a recap before its release (cannot be shared publicly).
+- More animation: slide transitions, confetti, shimmering numbers.
+
+Everything else comes from JellyWrapped: full-screen story slides (top tracks, artists, albums, genres, listening habits, persona, server ranking…), saving slides as images, public share links, an admin page listing every user's recap, English and French.
 
 ## Installation
 
-### From the plugin repository (recommended)
+### From the plugin repository
 
 1. In Jellyfin, go to Dashboard → Plugins → Repositories and add:
 
    ```
-   https://raw.githubusercontent.com/Catsuri33/jellywrapped/main/manifest.json
+   https://raw.githubusercontent.com/Arkaizn/jellyfin-wrapped/main/manifest.json
    ```
 
-2. Install **JellyWrapped** from the catalog.
-3. Restart Jellyfin.
+2. Install **Jellyfin Wrapped** from the catalog, plus **Playback Reporting** if it isn't installed yet.
+3. For the popup, the banner and the "My Wrapped" menu entry, also install [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation).
+4. Restart the Jellyfin process or container. The dashboard's "Restart" button keeps the old version loaded.
 
-Updates then show up in the catalog like any other plugin.
+A release has to be published first (see [Releasing](#releasing)).
 
 ### Manually
 
-1. Download the zip of a [release](https://github.com/Catsuri33/jellywrapped/releases), or [build](#building) the plugin.
-2. Stop Jellyfin.
-3. Extract `Jellyfin.Plugin.JellyWrapped.dll`, `meta.json` and `jellywrapped.png` into `<jellyfin-data>/plugins/JellyWrapped/`. With the official Docker image, that is `/config/plugins/JellyWrapped/`.
-4. Make sure the files belong to the user Jellyfin runs as.
-5. Start Jellyfin.
+Build the plugin (see [Building](#building)), then copy `Jellyfin.Plugin.JellyWrapped.dll`, `meta.json` and `jellywrapped.png` into `<jellyfin-data>/plugins/JellyfinWrapped/` (`/config/plugins/JellyfinWrapped/` with the official Docker image) and restart Jellyfin.
 
-> [!IMPORTANT]
-> Restart the Jellyfin process or container (for example `kubectl rollout restart`), not just the "Restart" button of the dashboard: that button restarts inside the same process, so the previous version of the plugin stays loaded.
+> [!NOTE]
+> Do not install the original JellyWrapped next to this plugin: both use the `/JellyWrapped/` address.
 
 ## Usage
 
 | Who | Where |
 | --- | --- |
-| Users | `https://<your-server>/JellyWrapped/`. The page reuses the Jellyfin session from the browser. |
+| Users | The popup or banner on the home page, the "My Wrapped" menu entry, or `https://<your-server>/JellyWrapped/` |
 | Admins | Dashboard → Plugins → **Users' Wrapped** |
-| Settings | Dashboard → Plugins → JellyWrapped |
+| Settings | Dashboard → Plugins → Jellyfin Wrapped |
 
-### Adding a menu entry
-
-The easiest way is to install **File Transformation**. JellyWrapped then adds a "My Wrapped" entry to the side menu and shows a home-page banner during a configurable period (1 December to 31 January by default).
-
-Without it, you can add the link through jellyfin-web's `config.json`:
-
-```json
-"menuLinks": [{ "name": "My Wrapped", "icon": "auto_awesome", "url": "/JellyWrapped/" }]
-```
-
-> [!NOTE]
-> Native clients (Android TV, Swiftfin, Roku…) do not render the web interface, so they cannot show the menu entry or the banner.
+Native clients (Android TV, Swiftfin, Roku…) do not run the web interface, so they cannot show the popup, the banner or the menu entry. The recap itself opens in any browser.
 
 ## Configuration
 
 | Setting | Default |
 | --- | --- |
+| Read plays from | Playback Reporting |
+| Music / Movies / Series in the recap | On / Off / Off |
+| Libraries | All |
 | Minimum listening time for a track | 30 s |
 | Minimum watching time for a video | 120 s |
-| Estimate plays from "played" flags | On |
+| Wrapped season | 1 Dec → 31 Dec |
+| Home banner / home popup | On / On |
+| Past years' recaps | On |
+| Admin preview before the season | On |
 | Compare users across the server (anonymous ranking) | On |
 | Allow public share links | On |
-| Add the menu entry (requires File Transformation) | On |
-| Home banner and its display period | On, 1 Dec → 31 Jan |
+| Add the menu entry | On |
+
+The season start date belongs to the recap's year (a season from 1 to 31 December 2026 releases the 2026 recap). A season starting in January to June is about the previous year: a season from 2 to 31 January 2027 releases the 2026 recap.
 
 ## Data & privacy
 
-JellyWrapped stores everything on the server, under `<jellyfin-data>/data/jellywrapped/`:
+- With Playback Reporting as the source, its database (`<jellyfin-data>/data/playback_reporting.db`) is only read. Plays of items deleted from the library are kept, rebuilt from the name Playback Reporting stored.
+- With the built-in tracker, plays are stored under `<jellyfin-data>/data/jellywrapped/history/<year>.jsonl`.
+- Public share links are stored in `<jellyfin-data>/data/jellywrapped/shares.json`.
 
-- `history/<year>.jsonl`: one line per play.
-- `shares.json`: the public share links.
-
-Nothing is sent to a third-party service. Share links are opt-in, can be revoked by the user and can be disabled server-wide by the admin.
+Nothing is sent to a third-party service.
 
 ## Building
 
@@ -101,6 +92,7 @@ Building requires the .NET 10 SDK. A `shell.nix` is provided:
 ```sh
 nix-shell
 dotnet build Jellyfin.Plugin.JellyWrapped.slnx -c Release
+dotnet test Jellyfin.Plugin.JellyWrapped.slnx -c Release
 ```
 
 The files to install end up in `Jellyfin.Plugin.JellyWrapped/bin/Release/net10.0/`.

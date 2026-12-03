@@ -15,5 +15,7 @@ internal sealed class SeriesStats
 
     public List<RankedEntry> TopGenres { get; set; } = [];
 
+    public List<RankedEntry> TopNetworks { get; set; } = [];
+
     public BingeStats? Binge { get; set; }
 }

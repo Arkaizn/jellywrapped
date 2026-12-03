@@ -34,6 +34,9 @@ internal sealed class PlayRecord
 
     public string[] Genres { get; set; } = [];
 
+    /// <summary>Gets or sets the studios (movies) or networks (episodes, from the series).</summary>
+    public string[] Studios { get; set; } = [];
+
     public int? RuntimeSeconds { get; set; }
 
     public int? ProductionYear { get; set; }
