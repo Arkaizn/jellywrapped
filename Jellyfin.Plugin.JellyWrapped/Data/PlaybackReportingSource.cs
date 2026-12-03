@@ -6,12 +6,14 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
+using Jellyfin.Data.Enums;
 using Jellyfin.Plugin.JellyWrapped.Tracking;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging;
+using AudioItem = MediaBrowser.Controller.Entities.Audio.Audio;
 
 namespace Jellyfin.Plugin.JellyWrapped.Data;
 
@@ -29,6 +31,7 @@ internal sealed partial class PlaybackReportingSource
     private readonly ILogger<PlaybackReportingSource> _logger;
     private readonly ConcurrentDictionary<string, (long Version, DateTime At, List<PlayRecord> Records)> _cache = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<Guid, BaseItem?> _items = new();
+    private readonly ConcurrentDictionary<string, BaseItem?> _liveCopies = new(StringComparer.Ordinal);
     private long _itemsVersion;
 
     public PlaybackReportingSource(IApplicationPaths applicationPaths, ILibraryManager libraryManager, ILogger<PlaybackReportingSource> logger)
@@ -125,6 +128,7 @@ internal sealed partial class PlaybackReportingSource
         {
             // Items may have been renamed or retagged since: look them up again.
             _items.Clear();
+            _liveCopies.Clear();
         }
 
         var config = Plugin.Instance?.Configuration;
@@ -171,7 +175,7 @@ internal sealed partial class PlaybackReportingSource
             // Negative durations (int overflow in Playback Reporting) become 0 and are dropped as too short.
             var seconds = (int)Math.Clamp(row.PlayDuration, 0, int.MaxValue);
             var id = "pr:" + row.RowId.ToString(CultureInfo.InvariantCulture);
-            var record = Guid.TryParse(row.ItemId, out var itemId) && GetItem(itemId) is { } item
+            var record = Guid.TryParse(row.ItemId, out var itemId) && (GetItem(itemId) ?? FindLiveCopy(row)) is { } item
                 ? PlayRecordFactory.Create(item, userId, startedUtc, seconds, PlaySource.PlaybackReporting, id, row.ClientName)
                 : FromDeletedItem(row, itemId, userId, startedUtc, seconds, id);
             if (record is null || seconds < (record.Kind == PlayKind.Audio ? minAudio : minVideo))
@@ -218,14 +222,11 @@ internal sealed partial class PlaybackReportingSource
         if (string.Equals(row.ItemType, "Audio", StringComparison.OrdinalIgnoreCase))
         {
             record.Kind = PlayKind.Audio;
-            if (AudioNameRegex().Match(name) is { Success: true } audio)
+            if (ParseAudioName(name) is { } audio)
             {
-                // Playback Reporting writes "Not Known" for a missing artist or album.
-                var artist = audio.Groups["artist"].Value;
-                var album = audio.Groups["album"].Value;
-                record.Artists = artist == "Not Known" ? [] : artist.Split(", ", StringSplitOptions.RemoveEmptyEntries);
-                record.Name = audio.Groups["track"].Value;
-                record.ParentName = album.Length == 0 || album == "Not Known" ? null : album;
+                record.Artists = audio.Artists;
+                record.Name = audio.Track;
+                record.ParentName = audio.Album;
             }
         }
         else if (EpisodeNameRegex().Match(name) is { Success: true } episode)
@@ -245,8 +246,103 @@ internal sealed partial class PlaybackReportingSource
     [GeneratedRegex(@"^(?<series>.+?) - s\d+e\d+ - (?<episode>.*)$", RegexOptions.IgnoreCase)]
     private static partial Regex EpisodeNameRegex();
 
-    [GeneratedRegex(@"^(?<artist>.+?) - (?<track>.+?)(?: \((?<album>[^()]*)\))?$")]
-    private static partial Regex AudioNameRegex();
+    /// <summary>
+    /// Splits the "Artist - Track (Album)" name Playback Reporting stores for a track. The album is the
+    /// last balanced parenthesised group, so "Song (feat. X) (Album (Deluxe))" keeps both parts whole.
+    /// </summary>
+    /// <param name="name">The stored name.</param>
+    /// <returns>The parts, or null when the name has no " - ".</returns>
+    internal static (string[] Artists, string Track, string? Album)? ParseAudioName(string name)
+        => ParseAudioName(name, name.IndexOf(" - ", StringComparison.Ordinal));
+
+    private static (string[] Artists, string Track, string? Album)? ParseAudioName(string name, int dash)
+    {
+        if (dash <= 0 || dash + 3 >= name.Length)
+        {
+            return null;
+        }
+
+        var artist = name[..dash];
+        var rest = name[(dash + 3)..];
+        string? album = null;
+        if (rest.EndsWith(')'))
+        {
+            var depth = 0;
+            for (var i = rest.Length - 1; i > 0; i--)
+            {
+                depth += rest[i] switch { ')' => 1, '(' => -1, _ => 0 };
+                if (depth == 0)
+                {
+                    if (rest[i - 1] == ' ')
+                    {
+                        album = rest[(i + 1)..^1];
+                        rest = rest[..(i - 1)];
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        // Playback Reporting writes "Not Known" for a missing artist or album.
+        return (
+            artist == "Not Known" ? [] : artist.Split(", ", StringSplitOptions.RemoveEmptyEntries),
+            rest,
+            string.IsNullOrEmpty(album) || album == "Not Known" ? null : album);
+    }
+
+    /// <summary>
+    /// The track is gone from the library, but the same song may still be there under another item:
+    /// a duplicate copy was removed, or the file was re-imported under a new name.
+    /// </summary>
+    private BaseItem? FindLiveCopy(Row row)
+    {
+        var name = row.ItemName ?? string.Empty;
+        if (!string.Equals(row.ItemType, "Audio", StringComparison.OrdinalIgnoreCase) || name.Length == 0)
+        {
+            return null;
+        }
+
+        return _liveCopies.GetOrAdd(name, n =>
+        {
+            // An artist may itself contain " - ": try each split, the first one first.
+            for (var dash = n.IndexOf(" - ", StringComparison.Ordinal); dash > 0; dash = n.IndexOf(" - ", dash + 3, StringComparison.Ordinal))
+            {
+                if (ParseAudioName(n, dash) is not { } audio)
+                {
+                    continue;
+                }
+
+                var candidates = (_libraryManager.GetItemList(new InternalItemsQuery
+                {
+                    IncludeItemTypes = [BaseItemKind.Audio],
+                    Name = audio.Track,
+                    Recursive = true
+                }) ?? []).OfType<AudioItem>().ToList();
+
+                var key = PlayKeys.Track(audio.Track, audio.Album, audio.Artists);
+                if (candidates.FirstOrDefault(c => PlayKeys.Track(c.Name, c.Album, ArtistsOf(c)) == key) is { } exact)
+                {
+                    return exact;
+                }
+
+                // Artist tags are often rewritten after the play was logged: accept the title and album
+                // when they point at one song only.
+                var sameRelease = candidates
+                    .Where(c => PlayKeys.Track(c.Name, c.Album, []) == PlayKeys.Track(audio.Track, audio.Album, []))
+                    .GroupBy(c => PlayKeys.Track(c.Name, c.Album, ArtistsOf(c)))
+                    .ToList();
+                if (audio.Album is not null && sameRelease.Count == 1)
+                {
+                    return sameRelease[0].First();
+                }
+            }
+
+            return null;
+        });
+    }
+
+    private static IEnumerable<string> ArtistsOf(AudioItem item) => item.Artists.Count > 0 ? item.Artists : item.AlbumArtists;
 
     private BaseItem? GetItem(Guid id) => _items.GetOrAdd(id, i => _libraryManager.GetItemById(i));
 

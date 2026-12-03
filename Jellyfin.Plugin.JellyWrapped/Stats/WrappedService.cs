@@ -127,29 +127,6 @@ internal sealed class WrappedService
 
     private static int Minutes(IEnumerable<Play> plays) => (int)Math.Round(plays.Sum(p => p.Record.Seconds) / 60.0);
 
-    /// <summary>
-    /// Identifies a track by what it is rather than by its library item: the same song present twice
-    /// (two files, or a file re-imported under a new name) has a different item id per copy.
-    /// </summary>
-    private static string TrackKey(PlayRecord record)
-        => string.Join('|', Normalize(record.Name), Normalize(record.ParentName), Artists(record.Artists));
-
-    /// <summary>
-    /// Identifies an album by its name and album artist: copies of an album in two folders are two library items.
-    /// Without album artists (plays recorded before they were kept, deleted items) the album item is used,
-    /// so that a compilation is not split by track artist.
-    /// </summary>
-    private static string AlbumKey(PlayRecord record)
-        => record.AlbumArtists.Length > 0
-            ? Normalize(record.ParentName) + "|" + Artists(record.AlbumArtists)
-            : record.ParentId?.ToString("N") ?? Normalize(record.ParentName) + "|" + Artists(record.Artists);
-
-    private static string Artists(IEnumerable<string> artists)
-        => string.Join(';', artists.Select(Normalize).Order(StringComparer.Ordinal));
-
-    private static string Normalize(string? value)
-        => string.Join(' ', (value ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
-
     private static string Day(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static List<RankedEntry> Rank(IEnumerable<Play> plays, Func<Play, string?> keySelector, Func<IGrouping<string, Play>, RankedEntry> build, bool byPlays = false)
@@ -327,11 +304,11 @@ internal sealed class WrappedService
         {
             Minutes = Minutes(music),
             Plays = music.Count,
-            DistinctTracks = music.Select(p => TrackKey(p.Record)).Distinct(StringComparer.Ordinal).Count(),
+            DistinctTracks = music.Select(p => PlayKeys.Track(p.Record)).Distinct(StringComparer.Ordinal).Count(),
             DistinctArtists = music.SelectMany(p => p.Record.Artists).Distinct(StringComparer.OrdinalIgnoreCase).Count(),
             TopTracks = Rank(
                 music,
-                p => TrackKey(p.Record),
+                p => PlayKeys.Track(p.Record),
                 g => new RankedEntry
                 {
                     Name = g.First().Record.Name,
@@ -353,7 +330,7 @@ internal sealed class WrappedService
                 .ToList(),
             TopAlbums = Rank(
                 music.Where(p => !string.IsNullOrEmpty(p.Record.ParentName)),
-                p => AlbumKey(p.Record),
+                p => PlayKeys.Album(p.Record),
                 g => new RankedEntry
                 {
                     Name = g.First().Record.ParentName!,

@@ -52,6 +52,9 @@ public sealed class WrappedServiceTests : IDisposable
             Row(db, "2024-03-03 20:00:00.0000000", _copyA, "Audio", "x - y (z)", 120);
             Row(db, "2024-03-04 20:00:00.0000000", _copyA, "Audio", "x - y (z)", 120);
             Row(db, "2024-08-01 20:00:00.0000000", _copyB, "Audio", "x - y (z)", 120);
+
+            // A third copy, since removed from the library, left paused for days.
+            Row(db, "2024-09-01 20:00:00.0000000", Guid.NewGuid(), "Audio", "2hollis - poster boy (2)", 446484);
         }
 
         var paths = new Mock<IApplicationPaths>();
@@ -65,10 +68,11 @@ public sealed class WrappedServiceTests : IDisposable
         var library = new Mock<ILibraryManager>();
         library.Setup(l => l.GetItemById(It.IsAny<Guid>())).Returns((Guid id) =>
             id == _track ? new AudioItem { Id = _track, Name = "Around the World", Artists = ["Daft Punk"], Album = "Homework", Genres = ["House"] }
-            : id == _copyA || id == _copyB ? new AudioItem { Id = id, Name = "poster boy", Artists = ["2hollis"], AlbumArtists = ["2hollis"], Album = "2" }
+            : id == _copyA || id == _copyB ? Copy(id)
             : id == _movie ? new Movie { Id = _movie, Name = "Past Lives", Studios = ["A24"], Genres = ["Drama"], ProductionYear = 2023 }
             : null);
         library.Setup(l => l.GetItemList(It.IsAny<InternalItemsQuery>())).Returns([]);
+        library.Setup(l => l.GetItemList(It.Is<InternalItemsQuery>(q => q.Name == "poster boy"))).Returns([Copy(_copyB)]);
         library.Setup(l => l.GetPeopleByItems(It.IsAny<IReadOnlyList<Guid>>())).Returns(new Dictionary<Guid, IReadOnlyList<PersonInfo>>());
         library.Setup(l => l.GetCollectionFolders(It.IsAny<BaseItem>())).Returns([]);
 
@@ -140,8 +144,12 @@ public sealed class WrappedServiceTests : IDisposable
         var music = _service.GetReport(_user.Id, 2024, TimeZoneInfo.Utc)!.Music!;
         Assert.Equal(2, music.DistinctTracks);
         Assert.Equal("poster boy", music.TopTracks[0].Name);
-        Assert.Equal(3, music.TopTracks[0].Plays);
-        Assert.Equal(3, Assert.Single(music.TopAlbums, a => a.Name == "2").Plays);
+        Assert.Equal(4, music.TopTracks[0].Plays);
+
+        // 3 plays of 120 s, and the stuck one capped at 1.25 x the live copy's 144 s.
+        Assert.Equal(9, music.TopTracks[0].Minutes);
+        Assert.NotNull(music.TopTracks[0].ImageId);
+        Assert.Equal(4, Assert.Single(music.TopAlbums, a => a.Name == "2").Plays);
     }
 
     [Fact]
@@ -152,6 +160,9 @@ public sealed class WrappedServiceTests : IDisposable
         Assert.Contains(2025, _service.GetYears(_user.Id, TimeZoneInfo.Utc));
         Assert.Contains(2026, _service.GetYears(_user.Id, TimeZoneInfo.Utc));
     }
+
+    private static AudioItem Copy(Guid id)
+        => new() { Id = id, Name = "poster boy", Artists = ["2hollis"], AlbumArtists = ["2hollis"], Album = "2", RunTimeTicks = TimeSpan.FromSeconds(144).Ticks };
 
     private static void Exec(SqliteConnection db, string sql)
     {

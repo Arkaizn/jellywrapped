@@ -112,6 +112,30 @@ public sealed class PlaybackReportingSourceTests : IDisposable
         Assert.Equal(3600, plays.Single(p => p.Name == "Forever").Seconds);
     }
 
+    [Theory]
+    [InlineData("Daft Punk - One More Time (Discovery)", "Daft Punk", "One More Time", "Discovery")]
+    [InlineData("ALT BLK ERA, Wheatus - My Drummer's Girlfriend (feat. Wheatus) (My Drummer's Girlfriend (feat. Wheatus))", "ALT BLK ERA|Wheatus", "My Drummer's Girlfriend (feat. Wheatus)", "My Drummer's Girlfriend (feat. Wheatus)")]
+    [InlineData("Delinquent - My Destiny - Original Mix (My Destiny)", "Delinquent", "My Destiny - Original Mix", "My Destiny")]
+    [InlineData("Not Known - Untitled (Not Known)", "", "Untitled", null)]
+    [InlineData("A - Song(remix)", "A", "Song(remix)", null)]
+    public void ParsesStoredTrackNames(string name, string artists, string track, string? album)
+    {
+        var parsed = PlaybackReportingSource.ParseAudioName(name)!.Value;
+        Assert.Equal(artists, string.Join('|', parsed.Artists));
+        Assert.Equal(track, parsed.Track);
+        Assert.Equal(album, parsed.Album);
+    }
+
+    [Theory]
+    [InlineData("Alex G|Emily Yacina")]
+    [InlineData("Alex G, Emily Yacina")]
+    [InlineData("Alex G; Emily Yacina")]
+    [InlineData("alex g,emily  yacina")]
+    public void TrackKeyIgnoresTaggingDifferences(string artists)
+        => Assert.Equal(
+            PlayKeys.Track("Treehouse", "Treehouse", ["Alex G", "Emily Yacina"]),
+            PlayKeys.Track("treehouse ", "Treehouse", artists.Split('|')));
+
     [Fact]
     public void ListsYears()
     {
