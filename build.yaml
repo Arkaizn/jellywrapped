@@ -1,0 +1,17 @@
+---
+name: "Jellyfin Wrapped"
+guid: "c3a1e7d2-5b84-4f0e-9a6d-7e2f1b9c4a58"
+version: "1.0.0.0"
+targetAbi: "12.2.0.0"
+framework: "net10.0"
+overview: "A yearly Wrapped-style recap of your music, movies and series"
+description: >
+  Jellyfin Wrapped builds a yearly, Spotify Wrapped-style recap for every user from the
+  Playback Reporting history: top tracks, artists, albums and genres, and optionally movies,
+  series and studios. Released on a configurable date and announced on the home page.
+category: "General"
+owner: "Arkaizn"
+artifacts:
+- "Jellyfin.Plugin.JellyWrapped.dll"
+changelog: >
+  First release.

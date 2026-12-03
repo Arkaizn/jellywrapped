@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "c3a1e7d2-5b84-4f0e-9a6d-7e2f1b9c4a58",
+    "name": "Jellyfin Wrapped",
+    "description": "Jellyfin Wrapped builds a yearly, Spotify Wrapped-style recap for every user from the Playback Reporting history: top tracks, artists, albums and genres, and optionally movies, series and studios. It is released on a configurable date, announced with a popup on the home page, and past years stay available.",
+    "overview": "A yearly Wrapped-style recap of your music, movies and series",
+    "owner": "Arkaizn",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/Arkaizn/jellyfin-wrapped/main/Jellyfin.Plugin.JellyWrapped/jellywrapped.png",
+    "versions": []
+  }
+]

@@ -1,0 +1,270 @@
+{
+  "_locale": "en-US",
+  "units": {
+    "minute": { "one": "{n} minute", "other": "{n} minutes" },
+    "hour": { "one": "{n} hour", "other": "{n} hours" },
+    "day": { "one": "{n} day", "other": "{n} days" },
+    "play": { "one": "{n} play", "other": "{n} plays" },
+    "distinctTitle": { "one": "{n} different title", "other": "{n} different titles" },
+    "movie": { "one": "{n} movie", "other": "{n} movies" },
+    "episode": { "one": "{n} episode", "other": "{n} episodes" },
+    "episodeShort": { "one": "{n} ep.", "other": "{n} eps." },
+    "series": { "one": "{n} series", "other": "{n} series" },
+    "minutesShort": "{n} min"
+  },
+  "app": {
+    "loading": "Loading",
+    "close": "Close",
+    "login": {
+      "text": "Sign in to Jellyfin in this browser to discover your year on Jellyfin.",
+      "button": "Sign in to Jellyfin"
+    },
+    "error": {
+      "title": "Oops",
+      "retry": "Try again",
+      "loadOwn": "Could not load your recap.",
+      "loadOther": "Could not load this recap.",
+      "unreachable": "Could not reach the server.",
+      "shareMissing": "This share link does not exist or is no longer active.",
+      "adminOnly": "Only administrators can see other users' recaps."
+    },
+    "empty": {
+      "title": "Nothing to unwrap… yet",
+      "text": "No plays found for {year} (history available since {since}). Play an album or two and come back later!",
+      "adminTitle": "Nothing to show",
+      "adminText": "{name} has no plays in {year}."
+    },
+    "backToJellyfin": "Back to Jellyfin",
+    "backToDashboard": "Back to the dashboard",
+    "intro": {
+      "hello": "Hi {name}&nbsp;👋",
+      "text": "Here is your {year} on Jellyfin: the music, movies and series that made it.",
+      "textMusic": "Here is your {year} on Jellyfin: the songs, artists and albums that made it.",
+      "hint": "Tap the right side of the screen to continue."
+    },
+    "total": {
+      "kicker": "All in all",
+      "lead": "This year, you spent",
+      "unit": "minutes on Jellyfin",
+      "days": "That's <b>{days} days</b> non-stop, spread over <b>{activeDays}</b> of activity and <b>{items}</b>.",
+      "noDays": "Spread over <b>{activeDays}</b> of activity and <b>{items}</b>.",
+      "estimates": "Some movies and episodes, watched before Jellyfin Wrapped was installed, are estimated."
+    },
+    "split": {
+      "kicker": "Your mix",
+      "title": "How you spent your time",
+      "music": "🎧 Music",
+      "movies": "🎬 Movies",
+      "series": "📺 Series",
+      "percent": "{n}%"
+    },
+    "music": {
+      "kicker": "Music",
+      "unit": "minutes listened",
+      "plays": "plays",
+      "distinctTracks": "different tracks",
+      "artists": "artists",
+      "perPlay": "min. per play",
+      "firstTrack": "Your very first track of the year: <b>{name}</b>, on {date}."
+    },
+    "artist": {
+      "kicker": "Your top artist",
+      "together": "<b>{minutes}</b> together, over {plays}."
+    },
+    "tracks": {
+      "kicker": "Your top tracks",
+      "title": "You had them on repeat"
+    },
+    "albums": {
+      "kicker": "Albums & genres",
+      "genres": "Your genres of the moment:"
+    },
+    "movies": {
+      "kicker": "At the movies",
+      "title": "<span class=\"hl\">{movies}</span> and {hours} in front of the screen",
+      "decade": "Your favourite decade: <b>{decade}</b>.",
+      "decadeLabel": "the {decade}s",
+      "longest": "Your longest movie: <b>{name}</b>, {minutes}. Impressive stamina."
+    },
+    "actor": {
+      "kicker": "Your leading star",
+      "text": "Starring in <b>{n} of your movies</b> this year."
+    },
+    "series": {
+      "kicker": "Series",
+      "title": "<span class=\"hl\">{episodes}</span> from {series}"
+    },
+    "binge": {
+      "kicker": "Binge record",
+      "title": "{n} episodes in a single day",
+      "text": "On {date}, <b>{name}</b> just wouldn't let you go."
+    },
+    "habits": {
+      "kicker": "Your habits",
+      "peakMonth": "<span class=\"hl\">{month}</span> was your busiest month",
+      "byMonth": "Your year, month by month",
+      "peakHour": "Your peak hour: <b>{hour}</b>.",
+      "streak": "your longest streak",
+      "peakDay": "on {date}, your record day",
+      "peakDayNoDate": "your record day"
+    },
+    "server": {
+      "kicker": "On this server",
+      "leadFirst": "Out of {n} active users, you are",
+      "leadTop": "Out of {n} active users, you are in the",
+      "first": "#1",
+      "top": "top {n}%",
+      "firstText": "Nobody spent more time on Jellyfin than you this year.",
+      "rankText": "You rank #{rank} for time spent."
+    },
+    "persona": {
+      "kicker": "Your {year} persona"
+    },
+    "summary": {
+      "kicker": "Your year in review",
+      "sharedKicker": "{name}'s year",
+      "minutes": "Minutes",
+      "persona": "Persona",
+      "topArtists": "Top artists",
+      "topTracks": "Top tracks",
+      "topMovies": "Top movies",
+      "topSeries": "Top series",
+      "discover": "Discover Jellyfin",
+      "saveImage": "Save image",
+      "createLink": "Create a public link",
+      "publicLink": "Public link"
+    },
+    "share": {
+      "linkLabel": "Public link",
+      "copy": "Copy",
+      "revoke": "Delete",
+      "note": "Anyone with this link can see this recap, frozen as of today, as long as your server is reachable from the Internet.",
+      "copied": "Link copied",
+      "revoked": "Link deleted",
+      "linkError": "Could not create the link",
+      "imageSaved": "Image saved",
+      "imageError": "Could not generate the image",
+      "downloadSlide": "Save this slide as an image",
+      "title": "My Jellyfin Wrapped {year}"
+    },
+    "preview": "Admin preview · not released yet",
+    "studio": {
+      "kicker": "Your studio of the year",
+      "text": "{titles} and {hours} together."
+    },
+    "hub": {
+      "title": "Your {year} Wrapped is on its way",
+      "days": { "one": "day to go", "other": "days to go" },
+      "text": "Keep listening: your recap unlocks on {date}.",
+      "preview": "Preview {year} (admin)",
+      "past": "Past Wrapped",
+      "open": "Open"
+    }
+  },
+  "personas": {
+    "binge-watcher": ["Binge-watcher", "One episode? No: the whole season. The \"next episode\" button holds no secrets for you."],
+    "night-owl": ["Night owl", "More than a third of your time between 10 PM and 5 AM. The quiet of the night is your moment."],
+    "early-bird": ["Early bird", "You press play before your first coffee. Respect."],
+    "explorer": ["Music explorer", "Over 100 different artists: your ears just can't sit still."],
+    "music-lover": ["Music lover", "Music first, everything else later. Your headphones deserve a holiday."],
+    "cinephile": ["Cinephile", "Movies are your playground. Lights off, volume up."],
+    "series-addict": ["Series addict", "Series took up most of your year. You know the opening credits by heart."],
+    "weekend-warrior": ["Weekend warrior", "Saturday and Sunday are sacred: couch and Jellyfin."],
+    "eclectic": ["Eclectic", "A bit of everything, plenty of good stuff: you won't be put in a box."]
+  },
+  "inject": {
+    "menu": "My Wrapped",
+    "bannerTitle": "Your Jellyfin Wrapped {year} is ready!",
+    "bannerText": "Your favourites of the year at a glance.",
+    "bannerButton": "Open",
+    "bannerHide": "Hide",
+    "popupTitle": "Your {year} Wrapped is here!",
+    "popupText": "Your top songs, artists and favourite moments of the year, wrapped up just for you.",
+    "popupButton": "Open my Wrapped",
+    "popupLater": "Maybe later"
+  },
+  "settings": {
+    "intro": "Each user's yearly recap is available at",
+    "usersLink": "See every user's Wrapped",
+    "injected": "The \"My Wrapped\" link is added to the Jellyfin menu for all users.",
+    "notInjected": "The File Transformation plugin was not detected: share the address above with your users, or add it to the \"menuLinks\" of jellyfin-web's config.json.",
+    "tracking": "Tracking",
+    "minAudio": "Minimum listening time for a track (seconds)",
+    "minAudioHelp": "Below this, the track counts as skipped and is not recorded.",
+    "minVideo": "Minimum watching time for a video (seconds)",
+    "estimates": "Estimate earlier history",
+    "estimatesHelp": "Movies and episodes marked as played this year, but watched before the plugin was installed, are counted once, for their full length.",
+    "recap": "Recap",
+    "comparison": "Compare with other users",
+    "comparisonHelp": "Shows a ranking (\"top 10% of the server\") when at least 3 users are active. No names are shown.",
+    "sharing": "Allow public share links",
+    "sharingHelp": "Each user can create a link, visible without an account, to a frozen copy of their recap. Turning this off disables every link.",
+    "webLink": "Add \"My Wrapped\" to the Jellyfin menu",
+    "webLinkHelp": "Requires the File Transformation plugin. Applied at the next restart.",
+    "banner": "Home banner",
+    "showBanner": "Show a banner on the home page during the season",
+    "showBannerHelp": "Each user can hide it. Requires the File Transformation plugin.",
+    "fromDay": "From (day)",
+    "toDay": "To (day)",
+    "month": "Month",
+    "bannerWraps": "The season spans New Year: in January, the recap of the year that just ended is announced.",
+    "bannerSameYear": "The recap of the current year is released on the first day.",
+    "save": "Save",
+    "history": "History",
+    "loading": "Loading…",
+    "trackingSince": "Recording since {date}.",
+    "playsInYear": "{year}: {plays} plays",
+    "noPlays": "No plays recorded yet.",
+    "importHelp": "If the <b>Playback Reporting</b> plugin is installed, its history from before Jellyfin Wrapped can be imported (duplicates are skipped).",
+    "importButton": "Import from Playback Reporting",
+    "importReading": "Reading the Playback Reporting history…",
+    "importProgress": "Importing… {n}%",
+    "importDone": "{imported} plays imported out of {total} (plays already known, recorded after the installation, or of deleted items are skipped).",
+    "importFailed": "Failed: is the Playback Reporting plugin installed?",
+    "source": "Play history",
+    "sourceLabel": "Read plays from",
+    "sourcePlaybackReporting": "Playback Reporting plugin (recommended)",
+    "sourceBuiltIn": "Built-in tracker",
+    "sourceHelp": "Playback Reporting: its database is read directly, so the whole history it already holds is used and nothing is recorded twice. Built-in tracker: Jellyfin Wrapped records plays itself, starting today.",
+    "sourceError": "Playback Reporting could not be read: {error}",
+    "content": "What is in the recap",
+    "includeMusic": "Music",
+    "includeMovies": "Movies",
+    "includeSeries": "Series",
+    "includeHelp": "Movies and series also add slides for genres, actors, binge-watching and the most watched studio.",
+    "libraries": "Libraries",
+    "librariesHelp": "Only plays from the ticked libraries count. Tick none to use every library.",
+    "season": "Wrapped season",
+    "seasonHelp": "The recap of a year is released on the first day of the season and announced until its last day. Before that, users see a countdown. Nothing has to be changed from one year to the next.",
+    "showPopup": "Show a popup on the home page when the season starts",
+    "showPopupHelp": "Shown once per user and per year. Requires the File Transformation plugin.",
+    "pastYears": "Let users open past years' recaps",
+    "pastYearsHelp": "Older recaps are listed under \"Past Wrapped\".",
+    "preview": "Administrators can preview the recap before the season",
+    "previewHelp": "Previews cannot be shared publicly.",
+    "historySince": "Playback Reporting history since {date}."
+  },
+  "users": {
+    "title": "Users' Wrapped",
+    "settingsLink": "Jellyfin Wrapped settings",
+    "year": "Year",
+    "serverMinutes": "minutes on the server",
+    "activeUsers": "active users",
+    "noPlays": "No plays in {year}.",
+    "minutesAndPlays": "minutes · {plays} plays",
+    "music": "Music",
+    "movies": "Movies",
+    "series": "Series",
+    "artist": "Artist",
+    "track": "Track",
+    "movie": "Movie",
+    "show": "Series",
+    "labelFormat": "{label}: ",
+    "percent": "{n}%",
+    "estimates": "includes estimates",
+    "shared": "shared publicly",
+    "view": "View Wrapped",
+    "help": "\"View Wrapped\" opens the user's full recap in a new tab, exactly as they see it.",
+    "error": "Could not load the recaps."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "category": "General",
+  "changelog": "First release of Jellyfin Wrapped, based on JellyWrapped by Louis Michault.",
+  "description": "Jellyfin Wrapped builds a yearly, Spotify Wrapped-style recap for every user from the Playback Reporting history: top tracks, artists, albums and genres, and optionally movies, series and studios. It is released on a configurable date, announced with a popup on the home page, and past years stay available.",
+  "guid": "c3a1e7d2-5b84-4f0e-9a6d-7e2f1b9c4a58",
+  "name": "Jellyfin Wrapped",
+  "overview": "A yearly Wrapped-style recap of your music, movies and series",
+  "owner": "Arkaizn",
+  "targetAbi": "12.2.0.0",
+  "timestamp": "2026-10-13T00:00:00Z",
+  "version": "1.0.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "imagePath": "jellywrapped.png",
+  "assemblies": []
+}
