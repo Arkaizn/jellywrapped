@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>JellyWrapped</title>
+    <title>Jellyfin Wrapped</title>
 </head>
 <body>
     <div id="JellyWrappedConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
         <div data-role="content">
             <div class="content-primary">
                 <div class="verticalSection">
-                    <h2 class="sectionTitle">JellyWrapped</h2>
+                    <h2 class="sectionTitle">Jellyfin Wrapped</h2>
                     <p><span data-jw="settings.intro">Each user's yearly recap is available at</span>
                         <a id="JellyWrappedAppLink" is="emby-linkbutton" class="button-link" target="_blank" href="#">/JellyWrapped/App/</a>.</p>
                     <p><a is="emby-linkbutton" class="button-link" href="#/configurationpage?name=JellyWrappedUsers" data-jw="settings.usersLink">See every user's Wrapped</a></p>
@@ -17,6 +17,43 @@
                 </div>
 
                 <form id="JellyWrappedConfigForm">
+                    <h3 data-jw="settings.source">Play history</h3>
+                    <div class="selectContainer">
+                        <label class="selectLabel" for="Source" data-jw="settings.sourceLabel">Read plays from</label>
+                        <select is="emby-select" id="Source" class="emby-select-withcolor emby-select">
+                            <option value="PlaybackReporting" data-jw="settings.sourcePlaybackReporting">Playback Reporting plugin (recommended)</option>
+                            <option value="BuiltIn" data-jw="settings.sourceBuiltIn">Built-in tracker</option>
+                        </select>
+                        <div class="fieldDescription" data-jw="settings.sourceHelp"></div>
+                    </div>
+                    <div id="JellyWrappedSourceError" class="fieldDescription" style="color:#ff6b6b"></div>
+
+                    <h3 data-jw="settings.content">What is in the recap</h3>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="IncludeMusic" type="checkbox" is="emby-checkbox" />
+                            <span data-jw="settings.includeMusic">Music</span>
+                        </label>
+                    </div>
+                    <div class="checkboxContainer">
+                        <label class="emby-checkbox-label">
+                            <input id="IncludeMovies" type="checkbox" is="emby-checkbox" />
+                            <span data-jw="settings.includeMovies">Movies</span>
+                        </label>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="IncludeSeries" type="checkbox" is="emby-checkbox" />
+                            <span data-jw="settings.includeSeries">Series</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription" data-jw="settings.includeHelp"></div>
+                    </div>
+                    <div class="verticalSection">
+                        <div class="inputLabel" data-jw="settings.libraries">Libraries</div>
+                        <div id="JellyWrappedLibraries" style="margin:.5em 0"></div>
+                        <div class="fieldDescription" data-jw="settings.librariesHelp"></div>
+                    </div>
+
                     <h3 data-jw="settings.tracking">Tracking</h3>
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="MinAudioSeconds" data-jw="settings.minAudio">Minimum listening time for a track (seconds)</label>
@@ -58,7 +95,8 @@
                         <div class="fieldDescription checkboxFieldDescription" data-jw="settings.webLinkHelp"></div>
                     </div>
 
-                    <h3 data-jw="settings.banner">Home banner</h3>
+                    <h3 data-jw="settings.season">Wrapped season</h3>
+                    <div class="fieldDescription" data-jw="settings.seasonHelp" style="margin-bottom:1em"></div>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
                             <input id="ShowHomeBanner" type="checkbox" is="emby-checkbox" />
@@ -85,6 +123,27 @@
                         </div>
                     </div>
                     <div id="JellyWrappedBannerHint" class="fieldDescription" style="margin-bottom:1.5em"></div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="ShowHomePopup" type="checkbox" is="emby-checkbox" />
+                            <span data-jw="settings.showPopup">Show a popup on the home page when the season starts</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription" data-jw="settings.showPopupHelp"></div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="ShowPastYears" type="checkbox" is="emby-checkbox" />
+                            <span data-jw="settings.pastYears">Let users open past years' recaps</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription" data-jw="settings.pastYearsHelp"></div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="AdminsCanPreview" type="checkbox" is="emby-checkbox" />
+                            <span data-jw="settings.preview">Administrators can preview the recap before the season</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription" data-jw="settings.previewHelp"></div>
+                    </div>
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                             <span data-jw="settings.save">Save</span>
@@ -95,19 +154,22 @@
                 <div class="verticalSection" style="margin-top:2em">
                     <h3 data-jw="settings.history">History</h3>
                     <div id="JellyWrappedStatus" class="fieldDescription" data-jw="settings.loading">Loading…</div>
-                    <p data-jw-html="settings.importHelp"></p>
-                    <button is="emby-button" type="button" id="JellyWrappedImport" class="raised emby-button">
-                        <span data-jw="settings.importButton">Import from Playback Reporting</span>
-                    </button>
-                    <div id="JellyWrappedImportResult" class="fieldDescription"></div>
+                    <div id="JellyWrappedImportSection">
+                        <p data-jw-html="settings.importHelp"></p>
+                        <button is="emby-button" type="button" id="JellyWrappedImport" class="raised emby-button">
+                            <span data-jw="settings.importButton">Import from Playback Reporting</span>
+                        </button>
+                        <div id="JellyWrappedImportResult" class="fieldDescription"></div>
+                    </div>
                 </div>
             </div>
         </div>
         <script type="text/javascript">
             (function () {
-                var pluginId = '8f868969-3282-4493-878a-3e89e2f79d3a';
+                var pluginId = 'c3a1e7d2-5b84-4f0e-9a6d-7e2f1b9c4a58';
                 var page = document.querySelector('#JellyWrappedConfigPage');
-                var booleans = ['IncludeEstimatedHistory', 'ShowServerComparison', 'AllowPublicSharing', 'InjectWebLink', 'ShowHomeBanner'];
+                var booleans = ['IncludeEstimatedHistory', 'ShowServerComparison', 'AllowPublicSharing', 'InjectWebLink', 'ShowHomeBanner',
+                    'IncludeMusic', 'IncludeMovies', 'IncludeSeries', 'ShowHomePopup', 'ShowPastYears', 'AdminsCanPreview'];
                 var numbers = ['MinAudioSeconds', 'MinVideoSeconds', 'BannerStartDay', 'BannerStartMonth', 'BannerEndDay', 'BannerEndMonth'];
                 var t = function (key) { return key; };
                 var locale;
@@ -163,9 +225,41 @@
 
                 numbers.forEach(function (key) { page.querySelector('#' + key).addEventListener('change', updateBannerHint); });
 
+                // Libraries: none ticked means every library.
+                function loadLibraries(selected) {
+                    var box = page.querySelector('#JellyWrappedLibraries');
+                    return ApiClient.getVirtualFolders().then(function (folders) {
+                        box.innerHTML = '';
+                        folders.forEach(function (folder) {
+                            var id = String(folder.ItemId);
+
+                            // Parsed from HTML so that Jellyfin's "emby-checkbox" styling is applied.
+                            var row = document.createElement('div');
+                            row.className = 'checkboxContainer';
+                            row.style.marginBottom = '.6em';
+                            row.innerHTML = '<label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" class="jellywrapped-library" /><span></span></label>';
+                            var input = row.querySelector('input');
+                            input.value = id;
+                            input.checked = selected.some(function (s) { return s.replace(/-/g, '').toLowerCase() === id.replace(/-/g, '').toLowerCase(); });
+                            row.querySelector('span').textContent = folder.Name + (folder.CollectionType ? ' (' + folder.CollectionType + ')' : '');
+                            box.appendChild(row);
+                        });
+                    });
+                }
+
+                function updateSourceUi() {
+                    var builtIn = page.querySelector('#Source').value === 'BuiltIn';
+                    page.querySelector('#JellyWrappedImportSection').style.display = builtIn ? '' : 'none';
+                }
+
+                page.querySelector('#Source').addEventListener('change', updateSourceUi);
+
                 function loadStatus() {
                     ApiClient.getJSON(ApiClient.getUrl('JellyWrapped/Status')).then(function (status) {
-                        var lines = [t('settings.trackingSince', { date: new Date(status.TrackingSinceUtc).toLocaleString(locale) })];
+                        page.querySelector('#JellyWrappedSourceError').textContent = status.SourceError
+                            ? t('settings.sourceError', { error: status.SourceError })
+                            : '';
+                        var lines = [t(status.Source === 'BuiltIn' ? 'settings.trackingSince' : 'settings.historySince', { date: new Date(status.TrackingSinceUtc).toLocaleString(locale) })];
                         var years = Object.keys(status.PlaysByYear);
                         years.forEach(function (y) {
                             lines.push(t('settings.playsInYear', { year: y, plays: status.PlaysByYear[y] }));
@@ -196,6 +290,9 @@
                     }).then(function (config) {
                         booleans.forEach(function (key) { page.querySelector('#' + key).checked = config[key]; });
                         numbers.forEach(function (key) { page.querySelector('#' + key).value = config[key]; });
+                        page.querySelector('#Source').value = config.Source || 'PlaybackReporting';
+                        updateSourceUi();
+                        loadLibraries(config.LibraryIds || []);
                         updateBannerHint();
                         loadStatus();
                         Dashboard.hideLoadingMsg();
@@ -208,6 +305,8 @@
                     ApiClient.getPluginConfiguration(pluginId).then(function (config) {
                         booleans.forEach(function (key) { config[key] = page.querySelector('#' + key).checked; });
                         numbers.forEach(function (key) { config[key] = parseInt(page.querySelector('#' + key).value, 10) || 0; });
+                        config.Source = page.querySelector('#Source').value;
+                        config.LibraryIds = Array.prototype.map.call(page.querySelectorAll('.jellywrapped-library:checked'), function (el) { return el.value; });
                         ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
                             Dashboard.processPluginConfigurationUpdateResult(result);
                         });

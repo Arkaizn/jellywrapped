@@ -16,7 +16,7 @@
     "loading": "Chargement",
     "close": "Fermer",
     "login": {
-      "text": "Connecte-toi à Jellyfin dans ce navigateur pour découvrir ton année en musique, films et séries.",
+      "text": "Connecte-toi à Jellyfin dans ce navigateur pour découvrir ton année sur Jellyfin.",
       "button": "Se connecter à Jellyfin"
     },
     "error": {
@@ -30,7 +30,7 @@
     },
     "empty": {
       "title": "Rien à déballer… pour l'instant",
-      "text": "Aucune lecture trouvée pour {year}. JellyWrapped enregistre tes écoutes et visionnages depuis le {since} : lance un film, une série ou un album, et reviens plus tard !",
+      "text": "Aucune lecture trouvée pour {year} (historique disponible depuis le {since}). Écoute un album ou deux et reviens plus tard !",
       "adminTitle": "Rien à afficher",
       "adminText": "{name} n'a aucune lecture en {year}."
     },
@@ -39,6 +39,7 @@
     "intro": {
       "hello": "Salut {name}&nbsp;👋",
       "text": "Voici ton année {year} sur Jellyfin : la musique, les films et les séries qui l'ont marquée.",
+      "textMusic": "Voici ton année {year} sur Jellyfin : les titres, artistes et albums qui l'ont marquée.",
       "hint": "Touche la droite de l'écran pour avancer."
     },
     "total": {
@@ -47,7 +48,7 @@
       "unit": "minutes sur Jellyfin",
       "days": "Soit <b>{days} jours</b> non-stop, répartis sur <b>{activeDays}</b> d'activité et <b>{items}</b>.",
       "noDays": "Réparties sur <b>{activeDays}</b> d'activité et <b>{items}</b>.",
-      "estimates": "Une partie des films et épisodes, vus avant l'installation de JellyWrapped, est estimée."
+      "estimates": "Une partie des films et épisodes, vus avant l'installation de Jellyfin Wrapped, est estimée."
     },
     "split": {
       "kicker": "Ton mix",
@@ -144,7 +145,20 @@
       "imageSaved": "Image enregistrée",
       "imageError": "Impossible de générer l'image",
       "downloadSlide": "Enregistrer cette slide en image",
-      "title": "Mon JellyWrapped {year}"
+      "title": "Mon Jellyfin Wrapped {year}"
+    },
+    "preview": "Aperçu admin · pas encore publié",
+    "studio": {
+      "kicker": "Ton studio de l'année",
+      "text": "{titles} et {hours} ensemble."
+    },
+    "hub": {
+      "title": "Ton Wrapped {year} arrive bientôt",
+      "days": { "one": "jour restant", "other": "jours restants" },
+      "text": "Continue à écouter : ton récap se débloque le {date}.",
+      "preview": "Aperçu {year} (admin)",
+      "past": "Wrapped précédents",
+      "open": "Ouvrir"
     }
   },
   "personas": {
@@ -160,10 +174,14 @@
   },
   "inject": {
     "menu": "Mon Wrapped",
-    "bannerTitle": "Ton JellyWrapped {year} est prêt&nbsp;!",
-    "bannerText": "Tes artistes, films et séries de l'année en un coup d'œil.",
+    "bannerTitle": "Ton Jellyfin Wrapped {year} est prêt !",
+    "bannerText": "Tes favoris de l'année en un coup d'œil.",
     "bannerButton": "Découvrir",
-    "bannerHide": "Masquer"
+    "bannerHide": "Masquer",
+    "popupTitle": "Ton Wrapped {year} est là !",
+    "popupText": "Tes titres, artistes et moments préférés de l'année, rien que pour toi.",
+    "popupButton": "Ouvrir mon Wrapped",
+    "popupLater": "Plus tard"
   },
   "settings": {
     "intro": "Le récapitulatif annuel de chaque utilisateur est disponible à l'adresse",
@@ -184,29 +202,51 @@
     "webLink": "Ajouter « Mon Wrapped » au menu de Jellyfin",
     "webLinkHelp": "Nécessite le plugin File Transformation. Prise en compte au prochain redémarrage.",
     "banner": "Bannière d'accueil",
-    "showBanner": "Annoncer le récapitulatif sur la page d'accueil",
-    "showBannerHelp": "Une bannière « Ton JellyWrapped est prêt » s'affiche pendant la période ci-dessous ; chaque utilisateur peut la masquer. Nécessite le plugin File Transformation.",
+    "showBanner": "Afficher un bandeau sur l'accueil pendant la saison",
+    "showBannerHelp": "Chacun peut le masquer. Nécessite le plugin File Transformation.",
     "fromDay": "Du (jour)",
     "toDay": "Au (jour)",
     "month": "Mois",
-    "bannerWraps": "La période chevauche le Nouvel An : après le 1er janvier, la bannière annonce le récapitulatif de l'année écoulée.",
-    "bannerSameYear": "La bannière annonce le récapitulatif de l'année en cours.",
+    "bannerWraps": "La saison chevauche le Nouvel An : en janvier, le récap de l'année écoulée est annoncé.",
+    "bannerSameYear": "Le récap de l'année en cours est publié le premier jour.",
     "save": "Enregistrer",
     "history": "Historique",
     "loading": "Chargement…",
     "trackingSince": "Enregistrement depuis le {date}.",
     "playsInYear": "{year} : {plays} lectures",
     "noPlays": "Aucune lecture enregistrée pour le moment.",
-    "importHelp": "Si le plugin <b>Playback Reporting</b> est installé, son historique antérieur à JellyWrapped peut être importé (les doublons sont ignorés).",
+    "importHelp": "Si le plugin <b>Playback Reporting</b> est installé, son historique antérieur à Jellyfin Wrapped peut être importé (les doublons sont ignorés).",
     "importButton": "Importer depuis Playback Reporting",
     "importReading": "Lecture de l'historique Playback Reporting…",
     "importProgress": "Import… {n} %",
     "importDone": "{imported} lectures importées sur {total} (les lectures déjà connues, postérieures à l'installation, ou d'éléments supprimés sont ignorées).",
-    "importFailed": "Échec : le plugin Playback Reporting est-il installé ?"
+    "importFailed": "Échec : le plugin Playback Reporting est-il installé ?",
+    "source": "Historique de lecture",
+    "sourceLabel": "Lire les lectures depuis",
+    "sourcePlaybackReporting": "Plugin Playback Reporting (recommandé)",
+    "sourceBuiltIn": "Suivi intégré",
+    "sourceHelp": "Playback Reporting : sa base est lue directement, tout son historique est utilisé et rien n'est compté deux fois. Suivi intégré : Jellyfin Wrapped enregistre lui-même les lectures, à partir d'aujourd'hui.",
+    "sourceError": "Impossible de lire Playback Reporting : {error}",
+    "content": "Contenu du récap",
+    "includeMusic": "Musique",
+    "includeMovies": "Films",
+    "includeSeries": "Séries",
+    "includeHelp": "Les films et séries ajoutent aussi les genres, acteurs, marathons et le studio le plus regardé.",
+    "libraries": "Médiathèques",
+    "librariesHelp": "Seules les lectures des médiathèques cochées comptent. Aucune cochée : toutes.",
+    "season": "Saison Wrapped",
+    "seasonHelp": "Le récap d'une année est publié le premier jour de la saison et annoncé jusqu'au dernier. Avant, les utilisateurs voient un compte à rebours. Rien à changer d'une année sur l'autre.",
+    "showPopup": "Afficher une fenêtre sur l'accueil au début de la saison",
+    "showPopupHelp": "Affichée une fois par utilisateur et par an. Nécessite le plugin File Transformation.",
+    "pastYears": "Permettre de revoir les récaps des années passées",
+    "pastYearsHelp": "Les anciens récaps sont listés dans « Wrapped précédents ».",
+    "preview": "Les administrateurs peuvent voir le récap avant la saison",
+    "previewHelp": "Les aperçus ne peuvent pas être partagés publiquement.",
+    "historySince": "Historique Playback Reporting depuis le {date}."
   },
   "users": {
     "title": "Wrapped des utilisateurs",
-    "settingsLink": "Réglages de JellyWrapped",
+    "settingsLink": "Réglages de Jellyfin Wrapped",
     "year": "Année",
     "serverMinutes": "minutes sur le serveur",
     "activeUsers": "utilisateurs actifs",
@@ -220,7 +260,7 @@
     "movie": "Film",
     "show": "Série",
     "labelFormat": "{label} : ",
-    "percent": "{n}\u00a0%",
+    "percent": "{n} %",
     "estimates": "contient des estimations",
     "shared": "partagé publiquement",
     "view": "Voir le Wrapped",

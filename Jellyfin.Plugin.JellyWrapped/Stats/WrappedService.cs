@@ -19,13 +19,14 @@ internal sealed class WrappedService
     private const int TopCount = 5;
     private static readonly TimeSpan _cacheDuration = TimeSpan.FromMinutes(10);
 
-    private readonly PlayHistoryStore _store;
+    private readonly PlayHistory _store;
     private readonly IUserManager _userManager;
     private readonly ILibraryManager _libraryManager;
     private readonly IUserDataManager _userDataManager;
     private readonly ConcurrentDictionary<string, (long Version, DateTime At, WrappedReport Report)> _cache = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<Guid, Guid[]> _libraries = new();
 
-    public WrappedService(PlayHistoryStore store, IUserManager userManager, ILibraryManager libraryManager, IUserDataManager userDataManager)
+    public WrappedService(PlayHistory store, IUserManager userManager, ILibraryManager libraryManager, IUserDataManager userDataManager)
     {
         _store = store;
         _userManager = userManager;
@@ -51,11 +52,7 @@ internal sealed class WrappedService
     /// <returns>The years.</returns>
     public List<int> GetYears(Guid userId, TimeZoneInfo timeZone)
     {
-        var years = _store.CountByYear().Keys.ToArray();
-        var result = _store.GetYears(years)
-            .Where(r => r.UserId == userId)
-            .Select(r => ToLocal(r.StartedUtc, timeZone).Year)
-            .ToHashSet();
+        var result = _store.GetUserYears(userId);
 
         // Movies/episodes marked as played can still produce an estimated recap for the current year.
         result.Add(DateTime.UtcNow.Year);
@@ -64,7 +61,7 @@ internal sealed class WrappedService
 
     public WrappedReport? GetReport(Guid userId, int year, TimeZoneInfo timeZone)
     {
-        var key = string.Create(CultureInfo.InvariantCulture, $"{userId:N}|{year}|{timeZone.Id}");
+        var key = string.Create(CultureInfo.InvariantCulture, $"{userId:N}|{year}|{timeZone.Id}|{ConfigSignature()}");
         if (_cache.TryGetValue(key, out var cached) && cached.Version == _store.Version && DateTime.UtcNow - cached.At < _cacheDuration)
         {
             return cached.Report;
@@ -78,6 +75,51 @@ internal sealed class WrappedService
         }
 
         return report;
+    }
+
+    /// <summary>
+    /// Settings that change the content of a recap: part of the cache key.
+    /// </summary>
+    private static string ConfigSignature()
+    {
+        var c = Plugin.Instance?.Configuration;
+        return c is null
+            ? string.Empty
+            : string.Create(CultureInfo.InvariantCulture, $"{c.Source}{c.IncludeMusic}{c.IncludeMovies}{c.IncludeSeries}{c.IncludeEstimatedHistory}{c.MinAudioSeconds}/{c.MinVideoSeconds}{string.Join(',', c.LibraryIds)}");
+    }
+
+    private static bool KindIncluded(PlayKind kind)
+    {
+        var c = Plugin.Instance?.Configuration;
+        return kind switch
+        {
+            PlayKind.Audio => c?.IncludeMusic ?? true,
+            PlayKind.Movie => c?.IncludeMovies ?? false,
+            PlayKind.Episode => c?.IncludeSeries ?? false,
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// Whether a play counts, given the media kinds and libraries picked by the admin.
+    /// </summary>
+    private bool Included(PlayRecord record)
+    {
+        if (!KindIncluded(record.Kind))
+        {
+            return false;
+        }
+
+        var wanted = Plugin.Instance?.Configuration.LibraryIds;
+        if (wanted is null || wanted.Length == 0)
+        {
+            return true;
+        }
+
+        var libraries = _libraries.GetOrAdd(record.ItemId, id => _libraryManager.GetItemById(id) is { } item
+            ? _libraryManager.GetCollectionFolders(item).Select(f => f.Id).ToArray()
+            : []);
+        return libraries.Any(l => wanted.Contains(l.ToString("N"), StringComparer.OrdinalIgnoreCase) || wanted.Contains(l.ToString(), StringComparer.OrdinalIgnoreCase));
     }
 
     private static DateTime ToLocal(DateTime utc, TimeZoneInfo timeZone)
@@ -106,6 +148,22 @@ internal sealed class WrappedService
             p => p.Tag,
             g => new RankedEntry { Name = g.Key, Minutes = Minutes(g), Plays = g.Count() });
 
+    private static List<RankedEntry> RankStudios(IEnumerable<Play> plays)
+        => Rank(
+            plays.SelectMany(p => p.Record.Studios.Select(studio => p with { Tag = studio })),
+            p => p.Tag,
+            g => new RankedEntry
+            {
+                Name = g.Key,
+                Minutes = Minutes(g),
+                // Titles: a series counts once, whatever the number of episodes.
+                Plays = g.Select(p => p.Record.Kind == PlayKind.Episode
+                        ? p.Record.ParentId?.ToString("N") ?? p.Record.ParentName ?? p.Record.ItemId.ToString("N")
+                        : p.Record.ItemId.ToString("N"))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count()
+            });
+
     private WrappedReport? Build(Guid userId, int year, TimeZoneInfo timeZone)
     {
         if (_userManager.GetUserById(userId) is not { } user)
@@ -118,7 +176,7 @@ internal sealed class WrappedService
         // UTC years overlapping the local year, then filter on the local date.
         var all = _store.GetYears(year - 1, year, year + 1)
             .Select(r => new Play(r, ToLocal(r.StartedUtc, timeZone)))
-            .Where(p => p.Local.Year == year)
+            .Where(p => p.Local.Year == year && Included(p.Record))
             .ToList();
         var plays = all.Where(p => p.Record.UserId == userId).ToList();
 
@@ -136,7 +194,10 @@ internal sealed class WrappedService
             GeneratedUtc = DateTime.UtcNow,
             HasData = plays.Count > 0,
             ContainsEstimates = plays.Any(p => p.Record.Source == PlaySource.Estimated),
-            TrackingSinceUtc = _store.TrackingSinceUtc
+            TrackingSinceUtc = _store.TrackingSinceUtc,
+            IncludesMusic = KindIncluded(PlayKind.Audio),
+            IncludesMovies = KindIncluded(PlayKind.Movie),
+            IncludesSeries = KindIncluded(PlayKind.Episode)
         };
         if (plays.Count == 0)
         {
@@ -160,6 +221,13 @@ internal sealed class WrappedService
         report.Music = music.Count > 0 ? BuildMusic(music) : null;
         report.Movies = movies.Count > 0 ? BuildMovies(movies) : null;
         report.Series = episodes.Count > 0 ? BuildSeries(episodes) : null;
+        report.TopStudios = RankStudios(movies.Concat(episodes))
+            .Select(e =>
+            {
+                e.ImageId = FindItemId(BaseItemKind.Studio, e.Name);
+                return e;
+            })
+            .ToList();
         report.Habits = BuildHabits(plays);
         report.Persona = PickPersona(report);
 
@@ -178,9 +246,25 @@ internal sealed class WrappedService
     private IEnumerable<Play> Estimate(Jellyfin.Database.Implementations.Entities.User user, int year, TimeZoneInfo timeZone, List<Play> known)
     {
         var knownItems = known.Select(p => p.Record.ItemId).ToHashSet();
+        var kinds = new List<BaseItemKind>();
+        if (KindIncluded(PlayKind.Movie))
+        {
+            kinds.Add(BaseItemKind.Movie);
+        }
+
+        if (KindIncluded(PlayKind.Episode))
+        {
+            kinds.Add(BaseItemKind.Episode);
+        }
+
+        if (kinds.Count == 0)
+        {
+            yield break;
+        }
+
         var items = _libraryManager.GetItemList(new InternalItemsQuery(user)
         {
-            IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Episode],
+            IncludeItemTypes = kinds.ToArray(),
             Recursive = true,
             IsPlayed = true
         });
@@ -206,7 +290,7 @@ internal sealed class WrappedService
             }
 
             var seconds = (int)TimeSpan.FromTicks(ticks).TotalSeconds;
-            if (PlayRecordFactory.Create(item, user.Id, lastPlayed, seconds, PlaySource.Estimated, "estimated:" + item.Id.ToString("N")) is { } record)
+            if (PlayRecordFactory.Create(item, user.Id, lastPlayed, seconds, PlaySource.Estimated, "estimated:" + item.Id.ToString("N")) is { } record && Included(record))
             {
                 yield return new Play(record, local);
             }
@@ -284,6 +368,7 @@ internal sealed class WrappedService
                     Plays = g.Count()
                 }),
             TopGenres = RankGenres(movies),
+            TopStudios = RankStudios(movies),
             FavoriteDecade = movies
                 .Where(p => p.Record.ProductionYear is not null)
                 .GroupBy(p => p.Record.ProductionYear!.Value / 10 * 10)
@@ -334,7 +419,8 @@ internal sealed class WrappedService
                     Minutes = Minutes(g),
                     Plays = g.Select(p => p.Record.ItemId).Distinct().Count()
                 }),
-            TopGenres = RankGenres(episodes)
+            TopGenres = RankGenres(episodes),
+            TopNetworks = RankStudios(episodes)
         };
 
         var binge = episodes

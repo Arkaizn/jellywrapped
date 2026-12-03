@@ -70,6 +70,13 @@ internal sealed class PlaybackTracker : IHostedService
         try
         {
             PruneStale();
+
+            // Playback Reporting records the plays: don't track them twice.
+            if (PlayHistory.Source != Configuration.HistorySource.BuiltIn)
+            {
+                return;
+            }
+
             if (Key(e) is { } key && PlayRecordFactory.GetKind(e.Item) is not null && e.Users.Count > 0)
             {
                 _active[key] = new ActivePlay(e.Item, e.Users.Select(u => u.Id).ToArray(), e.ClientName, DateTime.UtcNow, e.IsPaused);

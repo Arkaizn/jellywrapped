@@ -39,6 +39,7 @@ internal static class PlayRecordFactory
             Seconds = seconds,
             Name = item.Name ?? string.Empty,
             Genres = item.Genres ?? [],
+            Studios = item.Studios ?? [],
             RuntimeSeconds = item.RunTimeTicks is { } ticks ? (int)TimeSpan.FromTicks(ticks).TotalSeconds : null,
             ProductionYear = item.ProductionYear,
             ClientName = clientName
@@ -57,6 +58,11 @@ internal static class PlayRecordFactory
                 if (record.Genres.Length == 0 && episode.Series is { } series)
                 {
                     record.Genres = series.Genres ?? [];
+                }
+
+                if (record.Studios.Length == 0 && episode.Series is { } show)
+                {
+                    record.Studios = show.Studios ?? [];
                 }
 
                 break;

@@ -21,6 +21,18 @@ internal sealed class WrappedReport
 
     public DateTime TrackingSinceUtc { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the admin includes music in recaps.</summary>
+    public bool IncludesMusic { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the admin includes movies in recaps.</summary>
+    public bool IncludesMovies { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the admin includes series in recaps.</summary>
+    public bool IncludesSeries { get; set; }
+
+    /// <summary>Gets or sets the most watched studios and networks, movies and series together.</summary>
+    public List<RankedEntry> TopStudios { get; set; } = [];
+
     public TotalStats Totals { get; set; } = new();
 
     public MusicStats? Music { get; set; }

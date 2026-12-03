@@ -108,6 +108,12 @@
         if (!response.ok) {
             const error = new Error(`HTTP ${response.status}`);
             error.status = response.status;
+            try {
+                error.body = await response.json();
+            } catch {
+                error.body = null;
+            }
+
             throw error;
         }
 
@@ -125,7 +131,7 @@
     }
 
     function loginScreen() {
-        screen(`<h1>JellyWrapped</h1>
+        screen(`<h1>Jellyfin Wrapped</h1>
             <p>${t('app.login.text')}</p>
             <p><a class="btn" href="${base}/web/">${t('app.login.button')}</a></p>`);
     }
@@ -141,6 +147,33 @@
             <p>${t('app.empty.text', { year: String(report.Year), since })}</p>
             ${yearPicker(years, report.Year)}
             <p><a class="btn ghost" href="${base}/web/">${t('app.backToJellyfin')}</a></p>`);
+    }
+
+    // Shown outside the Wrapped season, or when a recap isn't released yet: countdown + past recaps.
+    function hubScreen(data, lockedYear, releaseDate) {
+        const upcoming = lockedYear
+            ? { Year: lockedYear, ReleaseDate: releaseDate }
+            : data.Upcoming;
+        const release = new Date(upcoming.ReleaseDate + 'T00:00:00');
+        const days = Math.max(0, Math.ceil((release - new Date()) / 86400000));
+        const past = (data.Released || []).filter((y) => y !== upcoming.Year);
+        const preview = (data.Years || []).filter((y) => !(data.Released || []).includes(y));
+        app.innerHTML = `
+            <div class="screen hub">
+                <div class="screen-box">
+                    <div class="gift pop" aria-hidden="true">🎁</div>
+                    <div class="kicker in" style="--d:1">Jellyfin Wrapped ${upcoming.Year}</div>
+                    <h1 class="in" style="--d:2">${t('app.hub.title', { year: String(upcoming.Year) })}</h1>
+                    <div class="countdown in" style="--d:3"><b>${fmt(days)}</b><span>${t('app.hub.days', { n: days })}</span></div>
+                    <p class="in" style="--d:4">${t('app.hub.text', { date: release.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>
+                    ${preview.length ? `<p class="in" style="--d:5">${preview.map((y) => `<button class="btn" data-year="${y}">${t('app.hub.preview', { year: String(y) })}</button>`).join(' ')}</p>` : ''}
+                    ${past.length ? `<h3 class="in" style="--d:5">${t('app.hub.past')}</h3>
+                        <div class="archive">${past.map((y, i) => `<button class="archive-card in" style="--d:${i + 6}" data-year="${y}"><span>${y}</span><small>${t('app.hub.open')}</small></button>`).join('')}</div>` : ''}
+                    <p class="in" style="--d:7"><a class="btn ghost" href="${base}/web/">${t('app.backToJellyfin')}</a></p>
+                </div>
+            </div>`;
+        app.querySelector('.screen').classList.add('active');
+        bindYearPicker(data.Years, data);
     }
 
     function yearPicker(years, current) {
@@ -181,11 +214,12 @@
         const tot = r.Totals;
         const add = (theme, html) => slides.push({ theme, html });
 
-        add('t-intro', `
-            <div class="kicker in">JellyWrapped ${r.Year}</div>
+        add('t-intro confetti', `
+            <div class="kicker in">Jellyfin Wrapped ${r.Year}</div>
             <h1 class="title in" style="--d:1">${t('app.intro.hello', { name: esc(r.UserName) })}</h1>
-            <p class="lead in" style="--d:2">${t('app.intro.text', { year: String(r.Year) })}</p>
+            <p class="lead in" style="--d:2">${t(r.IncludesMovies === false && r.IncludesSeries === false ? 'app.intro.textMusic' : 'app.intro.text', { year: String(r.Year) })}</p>
             <p class="note in" style="--d:3">${t('app.intro.hint')}</p>
+            ${ctx.preview ? `<p class="badge in" style="--d:4">${t('app.preview')}</p>` : ''}
             ${ctx.shared ? '' : yearPicker(ctx.years, r.Year)}`);
 
         const days = Math.round((tot.Minutes / 1440) * 10) / 10;
@@ -299,6 +333,17 @@
             }
         }
 
+        const studios = r.TopStudios || [];
+        if (studios.length && (mv || s)) {
+            const top = studios[0];
+            add('t-studio', `
+                <div class="kicker in">${t('app.studio.kicker')}</div>
+                ${img(top.ImageId, top.Name, 'hero-img square logo pop', 600)}
+                <h2 class="title in" style="--d:2;text-align:center">${esc(top.Name)}</h2>
+                <p class="lead in" style="--d:3;text-align:center">${t('app.studio.text', { titles: unit('distinctTitle', top.Plays), hours: unit('hour', hours(top.Minutes)) })}</p>
+                ${studios.length > 1 ? rankedList(studios.slice(1, 5), { delay: 4, start: 1, value: (e) => minutesShort(e.Minutes) }) : ''}`);
+        }
+
         const h = r.Habits;
         const monthLabels = Array.from({ length: 12 }, (_, i) => month(i + 1).charAt(0).toUpperCase());
         const peakHour = h.MinutesByHour.indexOf(Math.max(...h.MinutesByHour));
@@ -323,7 +368,7 @@
         }
 
         const p = persona(r.Persona);
-        add('t-persona', `
+        add('t-persona confetti', `
             <div class="kicker in center" style="text-align:center">${t('app.persona.kicker', { year: String(r.Year) })}</div>
             <div class="persona-emoji pop" style="--d:1">${p[0]}</div>
             <h2 class="title in" style="--d:2;text-align:center">${p[1]}</h2>
@@ -378,6 +423,32 @@
             <div class="interactive" id="share-area"></div>`;
     }
 
+    // ---------- Effects ----------
+
+    const CONFETTI_COLORS = ['#ffd84d', '#ff4d8d', '#4dd2ff', '#9bff6b', '#c07bff', '#ff9e3d'];
+
+    function confetti(container) {
+        if (reducedMotion) {
+            return;
+        }
+
+        container.querySelectorAll('.confetti-piece').forEach((p) => p.remove());
+        for (let i = 0; i < 70; i++) {
+            const piece = document.createElement('i');
+            piece.className = 'confetti-piece';
+            piece.setAttribute('aria-hidden', 'true');
+            piece.style.cssText = `left:${Math.random() * 100}%;`
+                + `background:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]};`
+                + `--x:${(Math.random() - 0.5) * 160}px;--r:${Math.random() * 720 - 360}deg;`
+                + `animation-delay:${Math.random() * 0.6}s;animation-duration:${2.2 + Math.random() * 1.8}s;`
+                + `width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 10}px;`
+                + (i % 3 === 0 ? 'border-radius:50%;' : '');
+            container.appendChild(piece);
+        }
+
+        setTimeout(() => container.querySelectorAll('.confetti-piece').forEach((p) => p.remove()), 4800);
+    }
+
     // ---------- Story player ----------
 
     function play(report, ctx) {
@@ -392,7 +463,7 @@
             <div class="stage">
                 <div class="story" tabindex="0">
                     <div class="bars">${slides.map(() => '<div class="bar"><i></i></div>').join('')}</div>
-                    <div class="topbar"><span class="brand">JellyWrapped ${report.Year}</span>
+                    <div class="topbar"><span class="brand">Jellyfin Wrapped ${report.Year}</span>
                         <span class="topbar-actions">
                             <button class="icon-btn interactive" data-action="download" aria-label="${t('app.share.downloadSlide')}" title="${t('app.share.downloadSlide')}">${DOWNLOAD_ICON}</button>
                             <button class="icon-btn interactive" data-action="close" aria-label="${t('app.close')}">✕</button>
@@ -438,6 +509,10 @@
                 b.firstChild.style.width = j < index ? '100%' : '0';
             });
             animateCounters(sections[index]);
+            if (sections[index].classList.contains('confetti')) {
+                confetti(sections[index]);
+            }
+
             elapsed = 0;
             startedAt = performance.now();
             if (index === slides.length - 1) {
@@ -518,7 +593,7 @@
             e.stopPropagation();
             if (target.dataset.year) {
                 cancelAnimationFrame(timer);
-                loadYear(+target.dataset.year, ctx.years);
+                loadYear(+target.dataset.year, ctx.years, ctx.yearsData);
             } else if (target.dataset.action === 'close') {
                 close();
             } else if (target.dataset.action === 'download') {
@@ -637,7 +712,7 @@
 
         c.fillStyle = '#ffd84d';
         c.font = font(800, 34);
-        c.fillText(`JELLYWRAPPED ${r.Year}`, 80, 130);
+        c.fillText(`JELLYFIN WRAPPED ${r.Year}`, 80, 130);
         c.fillStyle = '#fff';
         c.font = font(900, 84);
         c.fillText(fit(t('app.summary.sharedKicker', { name: r.UserName }), W - 160), 80, 230);
@@ -803,7 +878,7 @@
         clone.querySelectorAll('[data-count]').forEach((el) => {
             el.textContent = fmt(+el.dataset.count);
         });
-        clone.querySelectorAll('.interactive').forEach((el) => el.remove());
+        clone.querySelectorAll('.interactive, .confetti-piece, .badge').forEach((el) => el.remove());
         await embedImages(clone);
 
         const css = (await getStylesheet()).replace(/\]\]>/g, '');
@@ -814,7 +889,7 @@
                 .slide-export .watermark { position: absolute; z-index: 5; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .14em; opacity: .65; }
             ]]></style>`
             + new XMLSerializer().serializeToString(clone)
-            + `<div class="watermark">JELLYWRAPPED ${year}</div></div>`;
+            + `<div class="watermark">JELLYFIN WRAPPED ${year}</div></div>`;
 
         const scale = 1080 / width;
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(width * scale)}" height="${Math.round(height * scale)}" viewBox="0 0 ${width} ${height}">`
@@ -833,19 +908,21 @@
 
     // ---------- Boot ----------
 
-    async function loadYear(year, years) {
+    async function loadYear(year, years, yearsData) {
         loading();
         try {
             const data = await api(`Report/${year}?tz=${encodeURIComponent(timeZone)}`);
             if (!data.Report.HasData) {
                 emptyScreen(data.Report, years);
-                bindYearPicker(years);
+                bindYearPicker(years, yearsData);
                 return;
             }
 
-            play(data.Report, { years, shareToken: data.ShareToken, sharingEnabled: data.SharingEnabled, shared: false });
+            play(data.Report, { years, shareToken: data.ShareToken, sharingEnabled: data.SharingEnabled, shared: false, preview: data.Preview, yearsData });
         } catch (e) {
-            if (e.status === 401) {
+            if (e.status === 403 && e.body && e.body.Locked) {
+                hubScreen(yearsData || { Years: years, Released: [] }, e.body.Year, e.body.ReleaseDate);
+            } else if (e.status === 401) {
                 loginScreen();
             } else {
                 errorScreen(t('app.error.loadOwn'));
@@ -853,8 +930,8 @@
         }
     }
 
-    function bindYearPicker(years) {
-        app.querySelectorAll('[data-year]').forEach((b) => b.addEventListener('click', () => loadYear(+b.dataset.year, years)));
+    function bindYearPicker(years, yearsData) {
+        app.querySelectorAll('[data-year]').forEach((b) => b.addEventListener('click', () => loadYear(+b.dataset.year, years, yearsData)));
     }
 
     async function loadTranslations() {
@@ -907,7 +984,15 @@
 
         try {
             const data = await api(`Years?tz=${encodeURIComponent(timeZone)}`);
-            await loadYear(data.Default, data.Years);
+            const requested = parseInt(new URLSearchParams(location.search).get('year'), 10);
+            if (requested && data.Years.includes(requested)) {
+                await loadYear(requested, data.Years, data);
+            } else if (data.Season && data.Years.includes(data.Season)) {
+                // Wrapped season: straight into the story.
+                await loadYear(data.Season, data.Years, data);
+            } else {
+                hubScreen(data);
+            }
         } catch (e) {
             if (e.status === 401) {
                 loginScreen();

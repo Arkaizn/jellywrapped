@@ -26,13 +26,13 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     }
 
     /// <inheritdoc />
-    public override string Name => "JellyWrapped";
+    public override string Name => "Jellyfin Wrapped";
 
     /// <inheritdoc />
-    public override Guid Id => Guid.Parse("8f868969-3282-4493-878a-3e89e2f79d3a");
+    public override Guid Id => Guid.Parse("c3a1e7d2-5b84-4f0e-9a6d-7e2f1b9c4a58");
 
     /// <inheritdoc />
-    public override string Description => "A yearly Wrapped-style recap of your music, movies and series.";
+    public override string Description => "A yearly Wrapped-style recap of your music (and, if enabled, movies and series), read from Playback Reporting.";
 
     /// <summary>
     /// Gets the current plugin instance.
@@ -46,7 +46,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         [
             new PluginPageInfo
             {
-                Name = Name,
+                Name = "JellyWrapped",
                 EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.configPage.html", GetType().Namespace)
             },
             new PluginPageInfo
