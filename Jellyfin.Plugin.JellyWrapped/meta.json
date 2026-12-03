@@ -1,0 +1,16 @@
+{
+  "category": "General",
+  "changelog": "First release.",
+  "description": "JellyWrapped records each user's plays and builds a yearly recap, played as stories: time spent, artists, tracks, albums, movies, series, listening habits and persona. Users can share it as an image or through a public link. Available in English and French.",
+  "guid": "8f868969-3282-4493-878a-3e89e2f79d3a",
+  "name": "JellyWrapped",
+  "overview": "A yearly Wrapped-style recap of your music, movies and series",
+  "owner": "Louis Michault",
+  "targetAbi": "12.2.0.0",
+  "timestamp": "2026-10-13T00:00:00Z",
+  "version": "1.0.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "imagePath": "jellywrapped.png",
+  "assemblies": []
+}
