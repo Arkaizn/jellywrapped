@@ -168,6 +168,7 @@ internal sealed partial class PlaybackReportingSource
                 continue;
             }
 
+            // Negative durations (int overflow in Playback Reporting) become 0 and are dropped as too short.
             var seconds = (int)Math.Clamp(row.PlayDuration, 0, int.MaxValue);
             var id = "pr:" + row.RowId.ToString(CultureInfo.InvariantCulture);
             var record = Guid.TryParse(row.ItemId, out var itemId) && GetItem(itemId) is { } item
@@ -177,6 +178,8 @@ internal sealed partial class PlaybackReportingSource
             {
                 continue;
             }
+
+            record.Seconds = PlayRecordFactory.CapSeconds(seconds, record.Kind, record.RuntimeSeconds);
 
             records.Add(record);
         }

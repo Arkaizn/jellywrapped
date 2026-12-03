@@ -13,6 +13,27 @@ namespace Jellyfin.Plugin.JellyWrapped.Tracking;
 /// </summary>
 internal static class PlayRecordFactory
 {
+    /// <summary>
+    /// A play counts for at most this many times the item's runtime (leaves room for seeking back).
+    /// </summary>
+    public const double MaxRuntimeFactor = 1.25;
+
+    /// <summary>
+    /// Limits a play's duration to what the item can actually take. Clients that leave a play paused
+    /// or never send "stopped" make Playback Reporting log days of time for a three minute track.
+    /// </summary>
+    /// <param name="seconds">The duration that was logged.</param>
+    /// <param name="kind">The kind of item.</param>
+    /// <param name="runtimeSeconds">The item's runtime, when known.</param>
+    /// <returns>The duration to count.</returns>
+    public static int CapSeconds(long seconds, PlayKind kind, int? runtimeSeconds)
+    {
+        double max = runtimeSeconds is { } runtime && runtime > 0
+            ? runtime * MaxRuntimeFactor
+            : kind == PlayKind.Audio ? TimeSpan.FromHours(1).TotalSeconds : TimeSpan.FromHours(6).TotalSeconds;
+        return (int)Math.Clamp(seconds, 0, max);
+    }
+
     public static PlayKind? GetKind(BaseItem item) => item switch
     {
         AudioItem => PlayKind.Audio,

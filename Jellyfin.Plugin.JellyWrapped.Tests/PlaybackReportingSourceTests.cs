@@ -19,6 +19,7 @@ public sealed class PlaybackReportingSourceTests : IDisposable
     private static readonly Guid _user = Guid.NewGuid();
     private static readonly Guid _otherUser = Guid.NewGuid();
     private static readonly Guid _knownTrack = Guid.NewGuid();
+    private static readonly Guid _stuckTrack = Guid.NewGuid();
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "jw-tests-" + Guid.NewGuid().ToString("N"));
     private readonly PlaybackReportingSource _source;
@@ -40,13 +41,21 @@ public sealed class PlaybackReportingSourceTests : IDisposable
             Row(db, "2026-04-01 20:00:00.0000000", _user, Guid.NewGuid(), "Video", "The Office - s02e03 - Office Olympics", 1300);
             Row(db, "2026-04-02 20:00:00.0000000", _user, Guid.NewGuid(), "Video", "Some Deleted Movie", 6000);
             Row(db, "2026-04-03 20:00:00.0000000", _otherUser, Guid.NewGuid(), "Audio", "A - B", 100);
+
+            // A client that never stopped the play: 124 hours logged for a 200 second track, and for a deleted one.
+            Row(db, "2026-05-28 07:02:43.2513822", _user, _stuckTrack, "Audio", "Ignored - Ignored", 446484);
+            Row(db, "2026-05-29 07:02:43.2513822", _user, Guid.NewGuid(), "Audio", "Gone - Forever (Away)", 446484);
+
+            // Playback Reporting overflowed the duration.
+            Row(db, "2026-10-28 00:29:51.348475", _user, Guid.NewGuid(), "Audio", "Over - Flow", int.MinValue);
         }
 
         var paths = new Mock<IApplicationPaths>();
         paths.SetupGet(p => p.DataPath).Returns(_dir);
         var library = new Mock<ILibraryManager>();
-        library.Setup(l => l.GetItemById(It.IsAny<Guid>())).Returns((Guid id) => id == _knownTrack
-            ? new AudioItem { Id = _knownTrack, Name = "Around the World", Artists = ["Daft Punk"], Album = "Homework", Genres = ["House"] }
+        library.Setup(l => l.GetItemById(It.IsAny<Guid>())).Returns((Guid id) =>
+            id == _knownTrack ? new AudioItem { Id = _knownTrack, Name = "Around the World", Artists = ["Daft Punk"], Album = "Homework", Genres = ["House"] }
+            : id == _stuckTrack ? new AudioItem { Id = _stuckTrack, Name = "Stuck", Artists = ["Paused"], RunTimeTicks = TimeSpan.FromSeconds(200).Ticks }
             : null);
 
         _source = new PlaybackReportingSource(paths.Object, library.Object, NullLogger<PlaybackReportingSource>.Instance);
@@ -62,8 +71,9 @@ public sealed class PlaybackReportingSourceTests : IDisposable
     public void ReadsTheYearAndSkipsShortPlays()
     {
         var plays = _source.GetYears(2026).Where(p => p.UserId == _user).ToList();
-        Assert.Equal(4, plays.Count);
+        Assert.Equal(6, plays.Count);
         Assert.DoesNotContain(plays, p => p.Name == "Track");
+        Assert.DoesNotContain(plays, p => p.Name == "Flow");
         Assert.Null(_source.LastError);
     }
 
@@ -95,10 +105,18 @@ public sealed class PlaybackReportingSourceTests : IDisposable
     }
 
     [Fact]
+    public void CapsPlaysThatOutlastTheTrack()
+    {
+        var plays = _source.GetYears(2026);
+        Assert.Equal(250, plays.Single(p => p.ItemId == _stuckTrack).Seconds);
+        Assert.Equal(3600, plays.Single(p => p.Name == "Forever").Seconds);
+    }
+
+    [Fact]
     public void ListsYears()
     {
         Assert.Equal([2025, 2026], _source.CountByYear().Keys);
-        Assert.Equal(6, _source.CountByYear()[2026]);
+        Assert.Equal(9, _source.CountByYear()[2026]);
         Assert.Equal([2025, 2026], _source.GetUserYears(_user).Order());
         Assert.Equal([2026], _source.GetUserYears(_otherUser));
         Assert.NotNull(_source.GetFirstPlayUtc());

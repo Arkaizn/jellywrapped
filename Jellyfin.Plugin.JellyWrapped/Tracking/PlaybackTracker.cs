@@ -221,7 +221,7 @@ internal sealed class PlaybackTracker : IHostedService
 
                 if (runtime is { } r)
                 {
-                    seconds = Math.Min(seconds, r * 1.25);
+                    seconds = Math.Min(seconds, r * PlayRecordFactory.MaxRuntimeFactor);
                 }
 
                 return (int)Math.Max(0, seconds);
