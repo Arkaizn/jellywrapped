@@ -217,7 +217,7 @@
         add('t-intro confetti', `
             <div class="kicker in">Jellyfin Wrapped ${r.Year}</div>
             <h1 class="title in" style="--d:1">${t('app.intro.hello', { name: esc(r.UserName) })}</h1>
-            <p class="lead in" style="--d:2">${t('app.intro.text', { year: String(r.Year) })}</p>
+            <p class="lead in" style="--d:2">${t(r.IncludesMovies === false && r.IncludesSeries === false ? 'app.intro.textMusic' : 'app.intro.text', { year: String(r.Year) })}</p>
             <p class="note in" style="--d:3">${t('app.intro.hint')}</p>
             ${ctx.preview ? `<p class="badge in" style="--d:4">${t('app.preview')}</p>` : ''}
             ${ctx.shared ? '' : yearPicker(ctx.years, r.Year)}`);

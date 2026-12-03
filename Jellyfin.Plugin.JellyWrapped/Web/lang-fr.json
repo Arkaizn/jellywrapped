@@ -16,7 +16,7 @@
     "loading": "Chargement",
     "close": "Fermer",
     "login": {
-      "text": "Connecte-toi à Jellyfin dans ce navigateur pour découvrir ton année en musique, films et séries.",
+      "text": "Connecte-toi à Jellyfin dans ce navigateur pour découvrir ton année sur Jellyfin.",
       "button": "Se connecter à Jellyfin"
     },
     "error": {
@@ -39,6 +39,7 @@
     "intro": {
       "hello": "Salut {name}&nbsp;👋",
       "text": "Voici ton année {year} sur Jellyfin : la musique, les films et les séries qui l'ont marquée.",
+      "textMusic": "Voici ton année {year} sur Jellyfin : les titres, artistes et albums qui l'ont marquée.",
       "hint": "Touche la droite de l'écran pour avancer."
     },
     "total": {
@@ -174,7 +175,7 @@
   "inject": {
     "menu": "Mon Wrapped",
     "bannerTitle": "Ton Jellyfin Wrapped {year} est prêt !",
-    "bannerText": "Tes artistes, films et séries de l'année en un coup d'œil.",
+    "bannerText": "Tes favoris de l'année en un coup d'œil.",
     "bannerButton": "Découvrir",
     "bannerHide": "Masquer",
     "popupTitle": "Ton Wrapped {year} est là !",

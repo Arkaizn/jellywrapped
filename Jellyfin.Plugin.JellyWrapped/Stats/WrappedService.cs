@@ -156,7 +156,12 @@ internal sealed class WrappedService
             {
                 Name = g.Key,
                 Minutes = Minutes(g),
-                Plays = g.Select(p => p.Record.ItemId).Distinct().Count()
+                // Titles: a series counts once, whatever the number of episodes.
+                Plays = g.Select(p => p.Record.Kind == PlayKind.Episode
+                        ? p.Record.ParentId?.ToString("N") ?? p.Record.ParentName ?? p.Record.ItemId.ToString("N")
+                        : p.Record.ItemId.ToString("N"))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count()
             });
 
     private WrappedReport? Build(Guid userId, int year, TimeZoneInfo timeZone)

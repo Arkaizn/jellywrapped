@@ -16,7 +16,7 @@
     "loading": "Loading",
     "close": "Close",
     "login": {
-      "text": "Sign in to Jellyfin in this browser to discover your year in music, movies and series.",
+      "text": "Sign in to Jellyfin in this browser to discover your year on Jellyfin.",
       "button": "Sign in to Jellyfin"
     },
     "error": {
@@ -39,6 +39,7 @@
     "intro": {
       "hello": "Hi {name}&nbsp;👋",
       "text": "Here is your {year} on Jellyfin: the music, movies and series that made it.",
+      "textMusic": "Here is your {year} on Jellyfin: the songs, artists and albums that made it.",
       "hint": "Tap the right side of the screen to continue."
     },
     "total": {
@@ -174,7 +175,7 @@
   "inject": {
     "menu": "My Wrapped",
     "bannerTitle": "Your Jellyfin Wrapped {year} is ready!",
-    "bannerText": "Your artists, movies and series of the year at a glance.",
+    "bannerText": "Your favourites of the year at a glance.",
     "bannerButton": "Open",
     "bannerHide": "Hide",
     "popupTitle": "Your {year} Wrapped is here!",

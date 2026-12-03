@@ -127,7 +127,10 @@ internal sealed partial class PlaybackReportingSource
             _items.Clear();
         }
 
-        var key = string.Join(',', years.Order());
+        var config = Plugin.Instance?.Configuration;
+        var minAudio = config?.MinAudioSeconds ?? 30;
+        var minVideo = config?.MinVideoSeconds ?? 120;
+        var key = string.Create(CultureInfo.InvariantCulture, $"{string.Join(',', years.Order())}|{minAudio}|{minVideo}");
         if (_cache.TryGetValue(key, out var cached) && cached.Version == version && DateTime.UtcNow - cached.At < _cacheDuration)
         {
             return cached.Records;
@@ -137,10 +140,6 @@ internal sealed partial class PlaybackReportingSource
         var from = new DateTime(years.Min(), 1, 1, 0, 0, 0, DateTimeKind.Unspecified).AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var to = new DateTime(years.Max(), 12, 31, 0, 0, 0, DateTimeKind.Unspecified).AddDays(2).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var wanted = years.ToHashSet();
-        var config = Plugin.Instance?.Configuration;
-        var minAudio = config?.MinAudioSeconds ?? 30;
-        var minVideo = config?.MinVideoSeconds ?? 120;
-
         var records = new List<PlayRecord>();
         var rows = Query(
             "SELECT rowid, DateCreated, UserId, ItemId, ItemType, ItemName, ClientName, PlayDuration FROM PlaybackActivity "

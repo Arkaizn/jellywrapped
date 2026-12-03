@@ -13,6 +13,7 @@ using AudioItem = MediaBrowser.Controller.Entities.Audio.Audio;
 
 namespace Jellyfin.Plugin.JellyWrapped.Tests;
 
+[Collection("Plugin")]
 public sealed class PlaybackReportingSourceTests : IDisposable
 {
     private static readonly Guid _user = Guid.NewGuid();

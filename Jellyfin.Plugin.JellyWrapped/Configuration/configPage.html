@@ -232,21 +232,17 @@
                         box.innerHTML = '';
                         folders.forEach(function (folder) {
                             var id = String(folder.ItemId);
-                            var label = document.createElement('label');
-                            label.className = 'emby-checkbox-label';
-                            label.style.display = 'flex';
-                            label.style.marginBottom = '.4em';
-                            var input = document.createElement('input');
-                            input.type = 'checkbox';
-                            input.setAttribute('is', 'emby-checkbox');
-                            input.className = 'jellywrapped-library';
+
+                            // Parsed from HTML so that Jellyfin's "emby-checkbox" styling is applied.
+                            var row = document.createElement('div');
+                            row.className = 'checkboxContainer';
+                            row.style.marginBottom = '.6em';
+                            row.innerHTML = '<label class="emby-checkbox-label"><input type="checkbox" is="emby-checkbox" class="jellywrapped-library" /><span></span></label>';
+                            var input = row.querySelector('input');
                             input.value = id;
                             input.checked = selected.some(function (s) { return s.replace(/-/g, '').toLowerCase() === id.replace(/-/g, '').toLowerCase(); });
-                            var span = document.createElement('span');
-                            span.textContent = folder.Name + (folder.CollectionType ? ' (' + folder.CollectionType + ')' : '');
-                            label.appendChild(input);
-                            label.appendChild(span);
-                            box.appendChild(label);
+                            row.querySelector('span').textContent = folder.Name + (folder.CollectionType ? ' (' + folder.CollectionType + ')' : '');
+                            box.appendChild(row);
                         });
                     });
                 }
